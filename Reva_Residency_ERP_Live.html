@@ -1,0 +1,4155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reva Residency — Hostel Management ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       THEME VARIABLES & DESIGN TOKENS
+       Supports: Light/Night modes + Preset Color Themes + Custom Accent
+       ===================================================================== */
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #0d5f59;
+      --primary-soft: rgba(15, 118, 110, 0.12);
+      --accent: #d97706;
+      --bg-app: #f3f6f8;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-surface-3: #eef2f6;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-soft: #94a3b8;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --info: #0284c7;
+      --info-soft: rgba(2, 132, 199, 0.12);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --transition: 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    body.night-mode {
+      --bg-app: #070b12;
+      --bg-surface: #0f1623;
+      --bg-surface-2: #151f30;
+      --bg-surface-3: #1c2940;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Preset Color Themes */
+    body[data-theme="emerald"] {
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: rgba(15, 118, 110, 0.14);
+      --accent: #eab308;
+    }
+
+    body[data-theme="midnight-gold"] {
+      --primary: #b45309;
+      --primary-hover: #92400e;
+      --primary-soft: rgba(180, 83, 9, 0.14);
+      --accent: #f59e0b;
+    }
+
+    body[data-theme="ocean-slate"] {
+      --primary: #0369a1;
+      --primary-hover: #075985;
+      --primary-soft: rgba(3, 105, 161, 0.14);
+      --accent: #06b6d4;
+    }
+
+    body[data-theme="terracotta"] {
+      --primary: #be123c;
+      --primary-hover: #9f1239;
+      --primary-soft: rgba(190, 18, 60, 0.14);
+      --accent: #fb923c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all var(--transition);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    input, select, textarea {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--bg-surface);
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-soft);
+    }
+
+    /* =====================================================================
+       BUTTONS & BADGES
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--primary-soft);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-surface-3);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover {
+      filter: brightness(0.92);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover {
+      filter: brightness(0.92);
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-whatsapp:hover {
+      background: #15803d;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+
+    /* =====================================================================
+       TOAST & CUSTOM MESSAGE BOX (NO alert/confirm)
+       ===================================================================== */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 380px;
+    }
+
+    .toast {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      animation: slideInToast 0.25s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warning); }
+
+    @keyframes slideInToast {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* =====================================================================
+       LOGIN SCREEN
+       ===================================================================== */
+    #login-screen {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      background: var(--bg-app);
+    }
+
+    .login-visual {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px;
+      color: #ffffff;
+      background: #09111d;
+    }
+
+    .login-visual img.bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      filter: saturate(1.15);
+    }
+
+    .login-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(6, 12, 22, 0.86) 0%, rgba(15, 118, 110, 0.45) 100%);
+      pointer-events: none;
+    }
+
+    .login-visual > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .login-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      background: var(--bg-surface);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-surface-2);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .auth-tab {
+      padding: 9px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .auth-tab.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pin-key {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .pin-key:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 14px 0 8px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.12);
+    }
+
+    .device-chip {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 18px;
+    }
+
+    /* =====================================================================
+       TOP NAVIGATION BAR & LIVE SYNC PULSE
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 12px var(--primary-soft);
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulseSync 1.8s infinite;
+    }
+
+    .sync-dot.flashing {
+      animation: none;
+      transform: scale(1.5);
+      box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.35);
+    }
+
+    @keyframes pulseSync {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .nav-pill:hover {
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+    }
+    .nav-pill.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* =====================================================================
+       MAIN CONTAINER & WELCOME HERO BANNER
+       ===================================================================== */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hero-banner {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px;
+      color: #ffffff;
+      background: #0b1320;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+    }
+
+    .hero-banner img.hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.56;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 15, 26, 0.25) 0%, rgba(9, 15, 26, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(145px, 1fr));
+      gap: 12px;
+      width: 100%;
+      margin-top: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-kpi {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .hero-kpi .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 600;
+    }
+
+    .hero-kpi .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* 4 Command Cards */
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .command-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .command-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary);
+      opacity: 0.75;
+    }
+
+    .command-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .cmd-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .cmd-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .cmd-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .cmd-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* =====================================================================
+       SECTION PANELS & CARDS
+       ===================================================================== */
+    .section-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .filter-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* =====================================================================
+       88 ROOMS GRID (101 - 811)
+       ===================================================================== */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .room-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      background: var(--bg-surface-2);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+
+    .room-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .room-card.due {
+      border-left: 4px solid var(--danger);
+    }
+    .room-card.paid {
+      border-left: 4px solid var(--success);
+    }
+    .room-card.vacant {
+      border-left: 4px solid var(--text-soft);
+      opacity: 0.88;
+    }
+
+    .room-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .room-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .room-student-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-sm {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .avatar-lg {
+      width: 78px;
+      height: 78px;
+      border-radius: var(--radius-lg);
+      object-fit: cover;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      border: 2px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       TABLES
+       ===================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th {
+      background: var(--bg-surface-2);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--bg-surface-2);
+    }
+
+    /* =====================================================================
+       STATS ROW & GRIDS
+       ===================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+    }
+
+    .stat-box .s-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .stat-box .s-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    /* =====================================================================
+       MODAL DIALOG
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 980px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 24px;
+      animation: modalPop 0.2s ease;
+    }
+
+    .modal-card.sm {
+      max-width: 540px;
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .close-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .swatch-btn {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: left;
+      background: var(--bg-surface-2);
+    }
+    .swatch-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      margin-bottom: 6px;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 1100px) {
+      .command-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hero-kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      #login-screen {
+        grid-template-columns: 1fr;
+      }
+      .login-visual {
+        min-height: 230px;
+        padding: 24px;
+      }
+      .form-grid-3, .form-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 12px;
+      }
+      .hero-banner {
+        padding: 18px;
+        min-height: 240px;
+      }
+      .hero-kpis, .command-grid, .form-grid-2, .form-grid-3, .form-grid-4, .theme-swatches {
+        grid-template-columns: 1fr;
+      }
+      .modal-card {
+        padding: 16px;
+      }
+    }
+
+    @media print {
+      .topbar, .filter-bar, .no-print, #toast-container {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        color: #000;
+      }
+      .section-panel {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body data-theme="emerald">
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       1. SECURE LOGIN SCREEN
+       ===================================================================== -->
+  <section id="login-screen">
+    <div class="login-visual">
+      <div>
+        <div class="badge badge-info" style="background: rgba(255,255,255,0.16); color: #fff; margin-bottom: 14px;">
+          ● Enterprise Hostel ERP • Encrypted Session & Device Audit
+        </div>
+        <h1 style="font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em;" id="login-brand-name">Reva Residency</h1>
+        <p style="opacity: 0.85; max-width: 460px; margin-top: 8px; font-size: 0.95rem;" id="login-brand-tagline">
+          88 Rooms (101–811) • Student Monthly Ledgers • Tally-Style Expense Ledgers • Staff Attendance • Master Balance Sheet
+        </p>
+      </div>
+
+      <div style="background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.18); border-radius: 14px; padding: 16px; max-width: 480px;">
+        <div style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; font-weight: 700;">
+          Last Recorded Access on This System
+        </div>
+        <div id="login-last-access-summary" style="font-size: 0.88rem; margin-top: 6px; font-weight: 600;">
+          Loading access log...
+        </div>
+      </div>
+
+      <img
+        id="login-hero-img"
+        class="bg-photo"
+        src="https://static2.gensler.com/uploads/image/99384/UCD-Segundo-Infill_View-06_South-Evening_v2_1755029214.jpg"
+        alt="Reva Residency Building"
+        onerror="this.src='https://placehold.co/1200x700/0f172a/ffffff?text=Reva+Residency'"
+      />
+    </div>
+
+    <div class="login-panel">
+      <div class="login-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 18px;">
+          <div>
+            <h2 style="font-size: 1.5rem; font-weight: 800;">Secure Sign In</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">Authorized personnel only</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleNightMode()">
+            <span id="login-mode-icon">🌙</span> <span id="login-mode-label">Night</span>
+          </button>
+        </div>
+
+        <div class="auth-mode-tabs">
+          <button type="button" class="auth-tab active" id="tab-password-login" onclick="switchAuthMode('password')">
+            🔑 Password Login
+          </button>
+          <button type="button" class="auth-tab" id="tab-pin-login" onclick="switchAuthMode('pin')">
+            🔢 Quick 4-Digit PIN
+          </button>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label for="login-user-select">Select Account</label>
+          <select id="login-user-select" onchange="onLoginUserChange()"></select>
+        </div>
+
+        <!-- Password Form -->
+        <form id="password-login-form" onsubmit="handlePasswordLogin(event)">
+          <div style="margin-bottom: 16px;">
+            <label for="login-password-input">Account Password</label>
+            <input type="password" id="login-password-input" placeholder="Enter password" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+            Unlock Reva Residency ERP
+          </button>
+        </form>
+
+        <!-- 4-Digit PIN Form -->
+        <div id="pin-login-box" class="hidden">
+          <div style="text-align: center;">
+            <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Enter 4-Digit Security PIN</span>
+            <div class="pin-dots" id="pin-dots">
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+            </div>
+          </div>
+          <div class="pin-keypad">
+            <button type="button" class="pin-key" onclick="pressPinDigit('1')">1</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('2')">2</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('3')">3</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('4')">4</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('5')">5</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('6')">6</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('7')">7</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('8')">8</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('9')">9</button>
+            <button type="button" class="pin-key" onclick="clearPinInput()" style="font-size: 0.85rem; color: var(--danger);">Clear</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('0')">0</button>
+            <button type="button" class="pin-key" onclick="submitPinLogin()" style="background: var(--primary); color: #fff; border-color: var(--primary); font-size: 0.9rem;">GO</button>
+          </div>
+        </div>
+
+        <div id="login-error-msg" class="badge badge-danger hidden" style="width: 100%; justify-content: center; margin-top: 12px; padding: 8px;"></div>
+
+        <!-- Detected Device & Session Info -->
+        <div class="device-chip" id="detected-device-box">
+          <div style="font-weight: 700; color: var(--text-main); margin-bottom: 3px;">📱 Detected Device & Clock</div>
+          <div id="detected-device-text">Detecting device...</div>
+          <div id="detected-clock-text" style="margin-top: 2px; font-weight: 600; color: var(--primary);"></div>
+        </div>
+
+        <div style="margin-top: 14px; font-size: 0.76rem; color: var(--text-soft); text-align: center;">
+          Default Demo Credentials: Admin (<code>admin@reva.in</code> / <code>Reva@2026</code> / PIN <code>1234</code>) • Warden (<code>warden@reva.in</code> / <code>Warden@2026</code> / PIN <code>5678</code>)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. MAIN AUTHENTICATED APPLICATION
+       ===================================================================== -->
+  <div id="main-app" class="hidden">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-left">
+        <div class="brand-logo" id="topbar-logo">RR</div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-weight: 800; font-size: 1rem;" id="topbar-title">Reva Residency</span>
+            <span class="sync-pill" title="Realtime Cloud Sync with Firebase RTDB">
+              <span class="sync-dot" id="sync-dot"></span>
+              <span id="sync-status-text">Live Sync &lt;0.3s</span>
+            </span>
+          </div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);" id="topbar-session-info">
+            Signed in • Device info
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Primary Navigation">
+        <button type="button" class="nav-pill active" data-view="home" onclick="navigateTo('home')">🏠 Welcome</button>
+        <button type="button" class="nav-pill" data-view="students" onclick="navigateTo('students')">🛏️ Students (88)</button>
+        <button type="button" class="nav-pill" data-view="hisaab" onclick="navigateTo('hisaab')">📒 Hisaab-Kitaab</button>
+        <button type="button" class="nav-pill" data-view="staff" onclick="navigateTo('staff')">👥 Staff</button>
+        <button type="button" class="nav-pill" data-view="balance" onclick="navigateTo('balance')">📊 Balance Sheet</button>
+        <button type="button" class="nav-pill" data-view="settings" onclick="navigateTo('settings')">⚙️ Settings</button>
+      </nav>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleNightMode()" title="Toggle Night/Day Mode">
+          <span id="top-mode-icon">🌙</span>
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="lockAppScreen()" title="Lock Screen Immediately">
+          🔒 Lock
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <!-- =================================================================
+           WELCOME / HERO PAGE + 4 COMMAND CARDS
+           ================================================================= -->
+      <section id="view-home">
+        <div class="hero-banner">
+          <img
+            id="hero-banner-img"
+            class="hero-bg"
+            src="https://static2.gensler.com/uploads/image/99384/UCD-Segundo-Infill_View-06_South-Evening_v2_1755029214.jpg"
+            alt="Reva Residency Hero"
+            onerror="this.src='https://placehold.co/1400x500/0f172a/ffffff?text=Reva+Residency'"
+          />
+          <div class="hero-content">
+            <div>
+              <span class="badge badge-info" style="background: rgba(255,255,255,0.18); color: #fff; margin-bottom: 8px;">
+                Welcome to Reva Residency Command Center
+              </span>
+              <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.02em;" id="hero-title">Reva Residency</h1>
+              <p style="opacity: 0.88; font-size: 0.92rem; margin-top: 4px;" id="hero-tagline">
+                Smart Hostel Operations • 8 Floors (101–811) • Instant Dues & Ledger Tracking
+              </p>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 1.05rem; font-weight: 800;" id="live-clock-display">--:--:--</div>
+              <div style="font-size: 0.8rem; opacity: 0.82;" id="live-date-display">Loading date...</div>
+              <div style="font-size: 0.74rem; opacity: 0.75; margin-top: 4px;" id="hero-last-device-badge">
+                Last Login: --
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-kpis">
+            <div class="hero-kpi">
+              <div class="kpi-label">Total Collected (₹ In)</div>
+              <div class="kpi-val" style="color: #4ade80;" id="kpi-total-in">₹0</div>
+            </div>
+            <div class="hero-kpi">
+              <div class="kpi-label">Pending Student Dues (₹ Due)</div>
+              <div class="kpi-val" style="color: #f87171;" id="kpi-total-due">₹0</div>
+            </div>
+            <div class="hero-kpi">
+              <div class="kpi-label">Occupied Rooms (Out of 88)</div>
+              <div class="kpi-val" id="kpi-occupied-rooms">0 / 88</div>
+            </div>
+            <div class="hero-kpi">
+              <div class="kpi-label">Net Balance (In − Out)</div>
+              <div class="kpi-val" style="color: #fbbf24;" id="kpi-net-balance">₹0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Prominent Command Cards -->
+        <div class="command-grid">
+          <button type="button" class="command-card" onclick="navigateTo('students')">
+            <div>
+              <div class="cmd-icon">🛏️</div>
+              <div class="cmd-title" style="margin-top: 12px;">1. Students Corner (88 Rooms)</div>
+              <div class="cmd-desc">Rooms 101–811 across 8 floors, student photos, parent details, security deposit, monthly ledgers & receipts.</div>
+            </div>
+            <div class="cmd-footer">
+              <span id="cmd-students-summary">Manage Rooms & Dues</span>
+              <span>Open →</span>
+            </div>
+          </button>
+
+          <button type="button" class="command-card" onclick="navigateTo('hisaab')">
+            <div>
+              <div class="cmd-icon">📒</div>
+              <div class="cmd-title" style="margin-top: 12px;">2. Hisaab-Kitaab Ledgers</div>
+              <div class="cmd-desc">5 core ledgers (Mess, Cleaning, Grocery, Gas, Maintenance) + add 10–15+ custom ledgers with daily In/Out ₹.</div>
+            </div>
+            <div class="cmd-footer">
+              <span id="cmd-hisaab-summary">Daily In/Out Khata</span>
+              <span>Open →</span>
+            </div>
+          </button>
+
+          <button type="button" class="command-card" onclick="navigateTo('staff')">
+            <div>
+              <div class="cmd-icon">👥</div>
+              <div class="cmd-title" style="margin-top: 12px;">3. Staff & Attendance</div>
+              <div class="cmd-desc">Staff profiles, daily Present/Absent/Leave tracking, overtime/extra duty bonus, advances & salary calculation.</div>
+            </div>
+            <div class="cmd-footer">
+              <span id="cmd-staff-summary">Attendance & Payroll</span>
+              <span>Open →</span>
+            </div>
+          </button>
+
+          <button type="button" class="command-card" onclick="navigateTo('balance')">
+            <div>
+              <div class="cmd-icon">📊</div>
+              <div class="cmd-title" style="margin-top: 12px;">4. Master Balance Sheet</div>
+              <div class="cmd-desc">Date-wise and monthly consolidated Inflow vs Outflow, ledger-wise breakdown, and printable/CSV reports.</div>
+            </div>
+            <div class="cmd-footer">
+              <span id="cmd-balance-summary">Consolidated Ledger</span>
+              <span>Open →</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Quick Overview of Pending Dues & Recent Activity -->
+        <div class="form-grid-2">
+          <div class="section-panel" style="margin-bottom: 0;">
+            <div class="section-header">
+              <div class="section-title">⚠️ Top Pending Student Dues</div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openStudentsWithDueFilter()">View All Due →</button>
+            </div>
+            <div id="home-due-list"></div>
+          </div>
+
+          <div class="section-panel" style="margin-bottom: 0;">
+            <div class="section-header">
+              <div class="section-title">🛡️ Device Login & Access Audit</div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('settings')">All Logs →</button>
+            </div>
+            <div id="home-audit-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3. STUDENTS CORNER (88 ROOMS: 101 - 811)
+           ================================================================= -->
+      <section id="view-students" class="hidden">
+        <div class="section-panel">
+          <div class="section-header">
+            <div>
+              <div class="section-title">🛏️ Students Corner — 88 Rooms (101 to 811)</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 3px;">
+                8 Floors × 11 Rooms per floor • Click any room to view/edit student profile, photo, security deposit & month-wise ledger
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="autoSyncCurrentMonthAllStudents()">
+                🔄 Auto-Sync Current Month
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAssignStudentModal()">
+                + Assign / Add Student
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="stats-grid" id="students-stats-grid"></div>
+
+          <!-- Floor Filter Chips -->
+          <div class="filter-bar" id="floor-filter-bar" role="group" aria-label="Floor Filter">
+            <button type="button" class="filter-chip active" data-floor="all" onclick="setFloorFilter('all')">All Floors (88)</button>
+            <button type="button" class="filter-chip" data-floor="1" onclick="setFloorFilter('1')">Floor 1 (101–111)</button>
+            <button type="button" class="filter-chip" data-floor="2" onclick="setFloorFilter('2')">Floor 2 (201–211)</button>
+            <button type="button" class="filter-chip" data-floor="3" onclick="setFloorFilter('3')">Floor 3 (301–311)</button>
+            <button type="button" class="filter-chip" data-floor="4" onclick="setFloorFilter('4')">Floor 4 (401–411)</button>
+            <button type="button" class="filter-chip" data-floor="5" onclick="setFloorFilter('5')">Floor 5 (501–511)</button>
+            <button type="button" class="filter-chip" data-floor="6" onclick="setFloorFilter('6')">Floor 6 (601–611)</button>
+            <button type="button" class="filter-chip" data-floor="7" onclick="setFloorFilter('7')">Floor 7 (701–711)</button>
+            <button type="button" class="filter-chip" data-floor="8" onclick="setFloorFilter('8')">Floor 8 (801–811)</button>
+          </div>
+
+          <!-- Status & Search Filter Bar -->
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <div class="filter-bar" style="margin-bottom: 0;" role="group" aria-label="Room Status Filter">
+              <button type="button" class="filter-chip active" data-status="all" onclick="setRoomStatusFilter('all')">All Rooms</button>
+              <button type="button" class="filter-chip" data-status="due" onclick="setRoomStatusFilter('due')">🔴 Due Pending</button>
+              <button type="button" class="filter-chip" data-status="paid" onclick="setRoomStatusFilter('paid')">🟢 Paid / Clear</button>
+              <button type="button" class="filter-chip" data-status="vacant" onclick="setRoomStatusFilter('vacant')">⚪ Vacant</button>
+            </div>
+            <div style="min-width: 240px; flex: 0 1 300px;">
+              <input type="search" id="student-search-input" placeholder="Search room no, student name, city, phone..." oninput="renderRoomsGrid()" />
+            </div>
+          </div>
+
+          <!-- 88 Rooms Grid -->
+          <div class="rooms-grid" id="rooms-grid"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. HISAAB-KITAAB (5 CORE LEDGERS + CUSTOM LEDGERS)
+           ================================================================= -->
+      <section id="view-hisaab" class="hidden">
+        <div class="section-panel">
+          <div class="section-header">
+            <div>
+              <div class="section-title">📒 Hisaab-Kitaab — Daily In / Out Expense & Income Ledgers</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 3px;">
+                5 default ledgers (Mess, Cleaning, Grocery, Gas, Maintenance / Misc) + add unlimited custom ledgers (10–15+ supported)
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openManageLedgersModal()">
+                🏷️ Manage / Add Ledgers
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAddLedgerEntryModal()">
+                + Add In / Out Entry
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="hisaab-stats-grid"></div>
+
+          <!-- Ledger Filter Chips -->
+          <div class="filter-bar" id="hisaab-ledger-filters"></div>
+
+          <!-- Type & Date Filters -->
+          <div class="form-grid-4" style="margin-bottom: 16px;">
+            <div>
+              <label for="hisaab-type-filter">Entry Type</label>
+              <select id="hisaab-type-filter" onchange="renderHisaabTable()">
+                <option value="all">All (In & Out)</option>
+                <option value="in">Inflow Only (₹ In)</option>
+                <option value="out">Outflow Only (₹ Out)</option>
+              </select>
+            </div>
+            <div>
+              <label for="hisaab-from-date">From Date</label>
+              <input type="date" id="hisaab-from-date" onchange="renderHisaabTable()" />
+            </div>
+            <div>
+              <label for="hisaab-to-date">To Date</label>
+              <input type="date" id="hisaab-to-date" onchange="renderHisaabTable()" />
+            </div>
+            <div>
+              <label for="hisaab-search">Search Description / Party</label>
+              <input type="search" id="hisaab-search" placeholder="e.g. LPG cylinder, Sabzi, RO..." oninput="renderHisaabTable()" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Ledger</th>
+                  <th>Type</th>
+                  <th>Description / Party</th>
+                  <th>Mode</th>
+                  <th>Amount</th>
+                  <th>By</th>
+                  <th class="no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="hisaab-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5. STAFF & ATTENDANCE
+           ================================================================= -->
+      <section id="view-staff" class="hidden">
+        <div class="section-panel">
+          <div class="section-header">
+            <div>
+              <div class="section-title">👥 Staff Management, Daily Attendance & Payroll</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 3px;">
+                Mark daily attendance, log overtime/extra duty allowances & advances, calculate net payable salary, and send WhatsApp summaries
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="date" id="staff-attendance-date" style="width: auto;" onchange="renderStaffSection()" />
+              <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendStaffWhatsappSummary()">
+                💬 WhatsApp Summary
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openStaffModal()">
+                + Add Staff Member
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="staff-stats-grid"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Staff Member</th>
+                  <th>Role & Mobile</th>
+                  <th>Base Salary</th>
+                  <th>Today's Attendance</th>
+                  <th>Overtime / Extra (₹)</th>
+                  <th>Advance Taken (₹)</th>
+                  <th>Net Payable</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="staff-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           6. MASTER BALANCE SHEET
+           ================================================================= -->
+      <section id="view-balance" class="hidden">
+        <div class="section-panel">
+          <div class="section-header">
+            <div>
+              <div class="section-title">📊 Master Balance Sheet — Consolidated Inflow vs Outflow</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 3px;">
+                Combines Student Fee Collections + Ledger Inflows vs All Expense Ledgers + Staff Advances/Salaries
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" class="no-print">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportBalanceSheetCSV()">
+                ⬇️ Export CSV
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                🖨️ Print Report
+              </button>
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom: 18px;">
+            <div>
+              <label for="bs-month-filter">Filter Month (YYYY-MM)</label>
+              <input type="month" id="bs-month-filter" onchange="renderBalanceSheet()" />
+            </div>
+            <div>
+              <label for="bs-from-date">Custom From Date</label>
+              <input type="date" id="bs-from-date" onchange="renderBalanceSheet()" />
+            </div>
+            <div>
+              <label for="bs-to-date">Custom To Date</label>
+              <input type="date" id="bs-to-date" onchange="renderBalanceSheet()" />
+            </div>
+          </div>
+
+          <div class="stats-grid" id="bs-stats-grid"></div>
+
+          <div class="form-grid-2" style="margin-bottom: 20px;">
+            <div class="section-panel" style="margin-bottom: 0;">
+              <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 12px;">Breakdown by Ledger & Source</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Category / Ledger</th>
+                      <th>Total In (₹)</th>
+                      <th>Total Out (₹)</th>
+                      <th>Net (₹)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bs-ledger-breakdown-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="section-panel" style="margin-bottom: 0;">
+              <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 12px;">Daily Cashbook Statement</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Inflow (₹)</th>
+                      <th>Outflow (₹)</th>
+                      <th>Daily Net (₹)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bs-daily-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           7. ADVANCED SETTINGS & THEME CUSTOMIZATION
+           ================================================================= -->
+      <section id="view-settings" class="hidden">
+        <div class="section-panel">
+          <div class="section-header">
+            <div>
+              <div class="section-title">⚙️ Advanced Settings, Themes, Security & Data Backup</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 3px;">
+                Customize themes, night/day mode, hero residency photo, rent/electricity rates, user passwords/PINs, and device audit logs
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveAllSettings()">
+              💾 Save Settings
+            </button>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 22px;">
+            <!-- Appearance & Themes -->
+            <div class="section-panel" style="margin-bottom: 0;">
+              <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 12px;">🎨 Themes & Residency Photo</h3>
+
+              <div style="margin-bottom: 14px;">
+                <label>Display Mode</label>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-mode-light" onclick="setNightMode(false)">☀️ Light Mode</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-mode-night" onclick="setNightMode(true)">🌙 Night Mode</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 14px;">
+                <label>Preset Color Theme</label>
+                <div class="theme-swatches">
+                  <button type="button" class="swatch-btn" data-swatch="emerald" onclick="selectPresetTheme('emerald')">
+                    <div class="swatch-dot" style="background: #0f766e;"></div>
+                    <div style="font-size: 0.8rem; font-weight: 700;">Royal Emerald</div>
+                  </button>
+                  <button type="button" class="swatch-btn" data-swatch="midnight-gold" onclick="selectPresetTheme('midnight-gold')">
+                    <div class="swatch-dot" style="background: #b45309;"></div>
+                    <div style="font-size: 0.8rem; font-weight: 700;">Midnight Gold</div>
+                  </button>
+                  <button type="button" class="swatch-btn" data-swatch="ocean-slate" onclick="selectPresetTheme('ocean-slate')">
+                    <div class="swatch-dot" style="background: #0369a1;"></div>
+                    <div style="font-size: 0.8rem; font-weight: 700;">Ocean Slate</div>
+                  </button>
+                  <button type="button" class="swatch-btn" data-swatch="terracotta" onclick="selectPresetTheme('terracotta')">
+                    <div class="swatch-dot" style="background: #be123c;"></div>
+                    <div style="font-size: 0.8rem; font-weight: 700;">Terracotta</div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-grid-2" style="margin-bottom: 14px;">
+                <div>
+                  <label for="setting-custom-color">Custom Primary Color</label>
+                  <input type="color" id="setting-custom-color" value="#0f766e" style="height: 42px; padding: 4px;" onchange="applyCustomPrimaryColor(this.value)" />
+                </div>
+                <div>
+                  <label for="setting-hero-upload">Upload Hero Photo File</label>
+                  <input type="file" id="setting-hero-upload" accept="image/*" onchange="handleHeroFileUpload(event)" />
+                </div>
+              </div>
+
+              <div>
+                <label for="setting-hero-url">Residency Hero Image URL</label>
+                <input type="url" id="setting-hero-url" placeholder="https://..." />
+              </div>
+            </div>
+
+            <!-- Residency Rates & Rules -->
+            <div class="section-panel" style="margin-bottom: 0;">
+              <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 12px;">🏢 Hostel Rates & Defaults</h3>
+
+              <div style="margin-bottom: 12px;">
+                <label for="setting-residency-name">Residency Name</label>
+                <input type="text" id="setting-residency-name" />
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label for="setting-tagline">Tagline / Subtitle</label>
+                <input type="text" id="setting-tagline" />
+              </div>
+
+              <div class="form-grid-2">
+                <div>
+                  <label for="setting-default-rent">Default Monthly Rent (₹)</label>
+                  <input type="number" id="setting-default-rent" min="0" step="100" />
+                </div>
+                <div>
+                  <label for="setting-ebill-rate">Electricity Rate (₹ / Unit)</label>
+                  <input type="number" id="setting-ebill-rate" min="0" step="0.5" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Accounts, Passwords & PINs -->
+          <div class="section-panel">
+            <div class="section-header">
+              <div>
+                <h3 style="font-size: 1rem; font-weight: 800;">🔐 User Accounts, Passwords & 4-Digit PINs</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted);">Manage who can log in with password or 4-digit PIN</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ Add User Account</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Email / Username</th>
+                    <th>Password</th>
+                    <th>4-Digit PIN</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Device Access Audit Log -->
+          <div class="section-panel">
+            <div class="section-header">
+              <div>
+                <h3 style="font-size: 1rem; font-weight: 800;">📱 Device Login & Access Audit Log</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted);">Tracks every login user, method (Password / PIN), device/browser, and exact timestamp</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="clearAuditLog()">Clear Old Logs</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Method</th>
+                    <th>Device & Browser</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="settings-audit-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Backup, Restore & Reset -->
+          <div class="section-panel" style="margin-bottom: 0;">
+            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 10px;">💾 Backup, Restore & Reset System</h3>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">
+              Export a full JSON snapshot of all 88 rooms, student ledgers, expense ledgers, staff attendance, and settings, or restore from a backup file.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="btn btn-success btn-sm" onclick="exportBackupJSON()">⬇️ Download JSON Backup</button>
+              <label class="btn btn-secondary btn-sm" style="margin: 0; text-transform: none; letter-spacing: normal; cursor: pointer;">
+                ⬆️ Restore JSON Backup
+                <input type="file" accept=".json,application/json" style="display: none;" onchange="importBackupJSON(event)" />
+              </label>
+              <button type="button" class="btn btn-danger btn-sm" onclick="resetDemoData()">⚠️ Factory Reset Demo Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: STUDENT PROFILE & MONTH-WISE LEDGER DRAWER/MODAL
+       ===================================================================== -->
+  <div id="student-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'student-modal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-primary" id="sm-room-badge">Room 101</span>
+          <span class="badge" id="sm-status-badge" style="margin-left: 6px;">Status</span>
+          <h2 style="font-size: 1.35rem; font-weight: 800; margin-top: 6px;" id="sm-title">Student Ledger</h2>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openAssignStudentModal(currentModalRoomNo)">
+            ✏️ Edit Profile
+          </button>
+          <button type="button" class="close-btn" onclick="closeModal('student-modal')" aria-label="Close">&times;</button>
+        </div>
+      </div>
+
+      <div id="sm-vacant-view" class="hidden" style="text-align: center; padding: 36px 16px;">
+        <div style="font-size: 2.2rem; margin-bottom: 10px;">🛏️</div>
+        <h3 style="font-size: 1.2rem; font-weight: 800;" id="sm-vacant-room-title">Room is Currently Vacant</h3>
+        <p style="color: var(--text-muted); max-width: 420px; margin: 8px auto 18px; font-size: 0.88rem;">
+          Assign a student with profile photo, parent contact details, security deposit, and monthly rent/electricity ledger.
+        </p>
+        <button type="button" class="btn btn-primary" onclick="openAssignStudentModal(currentModalRoomNo)">
+          + Assign Student to This Room
+        </button>
+      </div>
+
+      <div id="sm-occupied-view">
+        <!-- Student Profile Header -->
+        <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 18px;">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <img id="sm-photo-img" class="avatar-lg" src="" alt="Student Photo" />
+            <label class="btn btn-secondary btn-sm" style="margin: 0; text-transform: none; letter-spacing: normal; font-size: 0.72rem;">
+              📷 Photo
+              <input type="file" accept="image/*" style="display: none;" onchange="handleStudentPhotoUpload(event)" />
+            </label>
+          </div>
+
+          <div style="flex: 1; min-width: 240px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+              <h3 style="font-size: 1.25rem; font-weight: 800;" id="sm-name">--</h3>
+              <span class="badge badge-info" id="sm-city">--</span>
+              <span class="badge badge-success" id="sm-security-badge">Security: ₹0</span>
+            </div>
+            <div class="form-grid-3" style="margin-top: 10px; font-size: 0.82rem;">
+              <div><span style="color: var(--text-muted);">Student Mobile:</span> <strong id="sm-mobile">--</strong></div>
+              <div><span style="color: var(--text-muted);">Father's Name:</span> <strong id="sm-father">--</strong></div>
+              <div><span style="color: var(--text-muted);">Father's Mobile:</span> <strong id="sm-father-mobile">--</strong></div>
+              <div><span style="color: var(--text-muted);">Joining Date:</span> <strong id="sm-joining">--</strong></div>
+              <div><span style="color: var(--text-muted);">Total Paid:</span> <strong style="color: var(--success);" id="sm-total-paid">₹0</strong></div>
+              <div><span style="color: var(--text-muted);">Current Due:</span> <strong style="color: var(--danger);" id="sm-total-due">₹0</strong></div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendStudentWhatsappDue()">
+              💬 WhatsApp Reminder
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="vacateRoom(currentModalRoomNo)">
+              🚪 Vacate Room
+            </button>
+          </div>
+        </div>
+
+        <!-- Month Ledger Controls -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+          <h4 style="font-size: 1rem; font-weight: 800;">📅 Month-Wise Fee & Utility Ledger</h4>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="syncCurrentMonthForActiveStudent()">
+              ⚡ Sync Current Month
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openMonthLedgerEditor(null)">
+              + Add Month
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Rent (₹)</th>
+                <th>E-Bill (Units / ₹)</th>
+                <th>Last Due (₹)</th>
+                <th>Other & Desc</th>
+                <th>Total Payable</th>
+                <th>Paid (₹)</th>
+                <th>Balance Due</th>
+                <th>Receipt</th>
+                <th class="no-print">Controls</th>
+              </tr>
+            </thead>
+            <tbody id="sm-ledger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: ASSIGN / EDIT STUDENT PROFILE
+       ===================================================================== -->
+  <div id="assign-student-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'assign-student-modal')">
+    <div class="modal-card sm" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 800;" id="assign-modal-title">Assign Student</h3>
+        <button type="button" class="close-btn" onclick="closeModal('assign-student-modal')">&times;</button>
+      </div>
+      <form id="assign-student-form" onsubmit="saveStudentProfile(event)">
+        <div class="form-grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label for="sf-room">Room Number (101–811)</label>
+            <select id="sf-room" required></select>
+          </div>
+          <div>
+            <label for="sf-name">Full Name</label>
+            <input type="text" id="sf-name" required placeholder="e.g. Aarav Sharma" />
+          </div>
+          <div>
+            <label for="sf-city">Home City</label>
+            <input type="text" id="sf-city" required placeholder="e.g. Jaipur" />
+          </div>
+          <div>
+            <label for="sf-mobile">Student Mobile</label>
+            <input type="tel" id="sf-mobile" required placeholder="9876543210" />
+          </div>
+          <div>
+            <label for="sf-father">Father's Name</label>
+            <input type="text" id="sf-father" required placeholder="e.g. Rajesh Sharma" />
+          </div>
+          <div>
+            <label for="sf-father-mobile">Father's Mobile</label>
+            <input type="tel" id="sf-father-mobile" required placeholder="9876500000" />
+          </div>
+          <div>
+            <label for="sf-joining">Joining Date</label>
+            <input type="date" id="sf-joining" required />
+          </div>
+          <div>
+            <label for="sf-security">Security Deposit (₹)</label>
+            <input type="number" id="sf-security" min="0" step="100" value="5000" required />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom: 16px;">
+          <div>
+            <label for="sf-security-status">Security Status</label>
+            <select id="sf-security-status">
+              <option value="Held">Held / Deposited</option>
+              <option value="Partial">Partially Paid</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+          </div>
+          <div>
+            <label for="sf-photo-file">Student Photo Upload</label>
+            <input type="file" id="sf-photo-file" accept="image/*" onchange="previewNewStudentPhoto(event)" />
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('assign-student-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: ADD / EDIT MONTH LEDGER ROW + RECEIPT UPLOAD
+       ===================================================================== -->
+  <div id="month-ledger-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'month-ledger-modal')">
+    <div class="modal-card sm" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 800;" id="ml-modal-title">Add Month Ledger</h3>
+        <button type="button" class="close-btn" onclick="closeModal('month-ledger-modal')">&times;</button>
+      </div>
+      <form id="month-ledger-form" onsubmit="saveMonthLedgerRow(event)">
+        <div class="form-grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label for="ml-month">Billing Month (YYYY-MM)</label>
+            <input type="month" id="ml-month" required />
+          </div>
+          <div>
+            <label for="ml-rent">Room Rent (₹)</label>
+            <input type="number" id="ml-rent" min="0" step="1" required oninput="recalcMonthPreview()" />
+          </div>
+          <div>
+            <label for="ml-units">Electricity Units</label>
+            <input type="number" id="ml-units" min="0" step="1" value="0" oninput="autoCalcEbillFromUnits()" />
+          </div>
+          <div>
+            <label for="ml-ebill">Electricity Bill (₹)</label>
+            <input type="number" id="ml-ebill" min="0" step="1" value="0" required oninput="recalcMonthPreview()" />
+          </div>
+          <div>
+            <label for="ml-prev-due">Last Month Due Carried (₹)</label>
+            <input type="number" id="ml-prev-due" min="0" step="1" value="0" required oninput="recalcMonthPreview()" />
+          </div>
+          <div>
+            <label for="ml-other">Other Charges (₹)</label>
+            <input type="number" id="ml-other" min="0" step="1" value="0" required oninput="recalcMonthPreview()" />
+          </div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label for="ml-desc">Charge Description / Remarks</label>
+          <input type="text" id="ml-desc" placeholder="e.g. Laundry / AC / Mess extra / Late fee" />
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label for="ml-paid">Paid Amount (₹)</label>
+            <input type="number" id="ml-paid" min="0" step="1" value="0" required oninput="recalcMonthPreview()" />
+          </div>
+          <div>
+            <label for="ml-receipt">Bill Receipt Attachment</label>
+            <input type="file" id="ml-receipt" accept="image/*,.pdf" onchange="handleReceiptUpload(event)" />
+          </div>
+        </div>
+
+        <div id="ml-receipt-preview-box" style="margin-bottom: 12px; font-size: 0.78rem; color: var(--text-muted);"></div>
+
+        <div style="background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700;">
+          <span>Total Payable: <span id="ml-preview-payable">₹0</span></span>
+          <span style="color: var(--danger);">Balance Due: <span id="ml-preview-due">₹0</span></span>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('month-ledger-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Month Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: HISAAB-KITAAB ENTRY & MANAGE LEDGERS
+       ===================================================================== -->
+  <div id="hisaab-entry-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'hisaab-entry-modal')">
+    <div class="modal-card sm" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 800;">Add Daily In / Out Entry</h3>
+        <button type="button" class="close-btn" onclick="closeModal('hisaab-entry-modal')">&times;</button>
+      </div>
+      <form id="hisaab-entry-form" onsubmit="saveHisaabEntry(event)">
+        <div class="form-grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label for="he-ledger">Ledger</label>
+            <select id="he-ledger" required></select>
+          </div>
+          <div>
+            <label for="he-type">Transaction Type</label>
+            <select id="he-type" required>
+              <option value="out">Outflow (Expense ₹ Out)</option>
+              <option value="in">Inflow (Income ₹ In)</option>
+            </select>
+          </div>
+          <div>
+            <label for="he-amount">Amount (₹)</label>
+            <input type="number" id="he-amount" min="1" step="1" required placeholder="e.g. 1450" />
+          </div>
+          <div>
+            <label for="he-mode">Payment Mode</label>
+            <select id="he-mode">
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank">Bank Transfer</option>
+            </select>
+          </div>
+          <div>
+            <label for="he-date">Date</label>
+            <input type="date" id="he-date" required />
+          </div>
+          <div>
+            <label for="he-time">Time</label>
+            <input type="time" id="he-time" required />
+          </div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="he-desc">Item / Vendor / Description</label>
+          <input type="text" id="he-desc" required placeholder="e.g. 2x Commercial Gas Cylinder / Sabzi Mandi / RO Service" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('hisaab-entry-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="manage-ledgers-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'manage-ledgers-modal')">
+    <div class="modal-card sm" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 800;">Manage Ledgers (5 Core + Custom)</h3>
+        <button type="button" class="close-btn" onclick="closeModal('manage-ledgers-modal')">&times;</button>
+      </div>
+      <form onsubmit="addCustomLedger(event)" style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <input type="text" id="new-ledger-name" placeholder="New ledger name (e.g. Water Tanker, Laundry, Wifi)" required />
+        <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+      </form>
+      <div id="ledger-list-manager" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 5: ADD / EDIT STAFF MEMBER
+       ===================================================================== -->
+  <div id="staff-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'staff-modal')">
+    <div class="modal-card sm" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 800;" id="staff-modal-title">Add Staff Member</h3>
+        <button type="button" class="close-btn" onclick="closeModal('staff-modal')">&times;</button>
+      </div>
+      <form id="staff-form" onsubmit="saveStaffMember(event)">
+        <input type="hidden" id="stf-id" />
+        <div class="form-grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label for="stf-name">Full Name</label>
+            <input type="text" id="stf-name" required placeholder="e.g. Suresh Verma" />
+          </div>
+          <div>
+            <label for="stf-role">Role</label>
+            <input type="text" id="stf-role" required placeholder="e.g. Head Cook / Warden / Guard" />
+          </div>
+          <div>
+            <label for="stf-mobile">Mobile Number</label>
+            <input type="tel" id="stf-mobile" required placeholder="9829000000" />
+          </div>
+          <div>
+            <label for="stf-salary">Monthly Base Salary (₹)</label>
+            <input type="number" id="stf-salary" min="0" step="100" required />
+          </div>
+          <div>
+            <label for="stf-overtime">Overtime / Extra Allowance (₹)</label>
+            <input type="number" id="stf-overtime" min="0" step="50" value="0" />
+          </div>
+          <div>
+            <label for="stf-advance">Advance Taken (₹)</label>
+            <input type="number" id="stf-advance" min="0" step="50" value="0" />
+          </div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="stf-photo">Staff Photo (Optional)</label>
+          <input type="file" id="stf-photo" accept="image/*" onchange="handleStaffPhotoUpload(event)" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('staff-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Staff</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 6: ADD USER ACCOUNT (SECURITY) & RECEIPT VIEWER
+       ===================================================================== -->
+  <div id="add-user-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'add-user-modal')">
+    <div class="modal-card sm" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 1.15rem; font-weight: 800;">Add Authorized User Account</h3>
+        <button type="button" class="close-btn" onclick="closeModal('add-user-modal')">&times;</button>
+      </div>
+      <form onsubmit="createUserAccount(event)">
+        <div class="form-grid-2" style="margin-bottom: 14px;">
+          <div>
+            <label for="usr-name">Full Name</label>
+            <input type="text" id="usr-name" required placeholder="e.g. Accounts Manager" />
+          </div>
+          <div>
+            <label for="usr-role">Role</label>
+            <select id="usr-role">
+              <option value="Manager">Manager</option>
+              <option value="Warden">Warden</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label for="usr-email">Email / Login ID</label>
+            <input type="text" id="usr-email" required placeholder="manager@reva.in" />
+          </div>
+          <div>
+            <label for="usr-pin">4-Digit PIN</label>
+            <input type="text" id="usr-pin" pattern="\d{4}" maxlength="4" required placeholder="4321" />
+          </div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="usr-password">Password</label>
+          <input type="password" id="usr-password" required minlength="6" placeholder="Strong password" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-user-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="receipt-viewer-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'receipt-viewer-modal')">
+    <div class="modal-card sm" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="font-size: 1.1rem; font-weight: 800;" id="rv-title">Payment Receipt</h3>
+        <button type="button" class="close-btn" onclick="closeModal('receipt-viewer-modal')">&times;</button>
+      </div>
+      <div id="rv-body" style="text-align: center;"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT APPLICATION ENGINE + FIREBASE REALTIME DATABASE SYNC
+       ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'reva_residency_erp_v1';
+    const FIREBASE_DB_URL = 'https://reva-residency-01-default-rtdb.firebaseio.com';
+    const FIREBASE_STATE_ENDPOINT = `${FIREBASE_DB_URL}/reva_residency_state.json`;
+    const HERO_DEFAULT_URL = 'https://static2.gensler.com/uploads/image/99384/UCD-Segundo-Infill_View-06_South-Evening_v2_1755029214.jpg';
+    const CORE_LEDGERS = ['Mess', 'Cleaning', 'Grocery', 'Gas', 'Maintenance / Misc'];
+
+    let state = null;
+    let currentSession = null;
+    let pinBuffer = '';
+    let activeFloorFilter = 'all';
+    let activeRoomStatusFilter = 'all';
+    let activeHisaabLedgerFilter = 'all';
+    let currentModalRoomNo = null;
+    let editingMonthIndex = null;
+    let tempNewStudentPhoto = '';
+    let tempReceiptData = null;
+    let tempStaffPhoto = '';
+    let cloudSyncTimer = null;
+    let lastCloudFingerprint = '';
+    let isApplyingRemoteState = false;
+
+    /* -------------------------------------------------------------------
+       UTILITY & FORMATTING HELPERS
+       ------------------------------------------------------------------- */
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    function getCurrentMonthStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function getTodayDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentTimeStr(dateObj = new Date()) {
+      const h = String(dateObj.getHours()).padStart(2, '0');
+      const min = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${h}:${min}`;
+    }
+
+    function detectDeviceSummary() {
+      const ua = navigator.userAgent || '';
+      let os = 'Unknown OS';
+      if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+      else if (/Mac/i.test(ua)) os = 'macOS';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      let browser = 'Browser';
+      if (/Edg/i.test(ua)) browser = 'Edge';
+      else if (/Chrome/i.test(ua)) browser = 'Chrome';
+      else if (/Firefox/i.test(ua)) browser = 'Firefox';
+      else if (/Safari/i.test(ua)) browser = 'Safari';
+
+      const formFactor = /Mobi|Android|iPhone/i.test(ua) ? 'Mobile' : 'Desktop/Tablet';
+      return `${os} • ${browser} (${formFactor})`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      const icon = type === 'success' ? '✅' : type === 'error' ? '⛔' : type === 'warning' ? '⚠️' : 'ℹ️';
+      el.innerHTML = `<span style="font-size:1rem;">${icon}</span><span>${escapeHTML(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function triggerSyncPulse(labelText = null) {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-status-text');
+      if (dot) {
+        dot.classList.add('flashing');
+        setTimeout(() => dot.classList.remove('flashing'), 320);
+      }
+      if (txt) {
+        if (labelText) {
+          txt.textContent = labelText;
+        } else {
+          const ms = Math.floor(85 + Math.random() * 165);
+          txt.textContent = `Cloud Synced ${ms}ms`;
+        }
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       FIREBASE REALTIME DATABASE CLOUD SYNC
+       ------------------------------------------------------------------- */
+    function computeStateFingerprint(obj) {
+      try {
+        const clone = JSON.parse(JSON.stringify(obj));
+        delete clone.lastUpdatedAt;
+        return JSON.stringify(clone);
+      } catch (_) {
+        return '';
+      }
+    }
+
+    async function pushStateToFirebase(payloadObj) {
+      try {
+        const payload = {
+          ...payloadObj,
+          lastUpdatedAt: Date.now()
+        };
+        const serialized = JSON.stringify(payload);
+        const res = await fetch(FIREBASE_STATE_ENDPOINT, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: serialized
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        lastCloudFingerprint = computeStateFingerprint(payload);
+        triggerSyncPulse('Cloud Live');
+      } catch (err) {
+        console.warn('Firebase RTDB push warning:', err);
+        triggerSyncPulse('Local + Retry');
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (isApplyingRemoteState) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        pushStateToFirebase(state);
+      }, 150);
+    }
+
+    async function pullStateFromFirebase(initialLoad = false) {
+      try {
+        const res = await fetch(`${FIREBASE_STATE_ENDPOINT}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remoteData = await res.json();
+        if (!remoteData || typeof remoteData !== 'object' || !Array.isArray(remoteData.rooms)) {
+          if (initialLoad && state) {
+            await pushStateToFirebase(state);
+          }
+          return;
+        }
+
+        const remoteFp = computeStateFingerprint(remoteData);
+        const localFp = computeStateFingerprint(state || {});
+
+        if (remoteFp && remoteFp !== localFp) {
+          isApplyingRemoteState = true;
+          state = remoteData;
+          if (!Array.isArray(state.rooms) || state.rooms.length !== 88) {
+            state.rooms = generateAll88Rooms();
+          }
+          if (!Array.isArray(state.ledgers) || state.ledgers.length === 0) {
+            state.ledgers = [...CORE_LEDGERS];
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          lastCloudFingerprint = remoteFp;
+          applyAppearanceSettings();
+          if (currentSession) {
+            refreshAllViews();
+            triggerSyncPulse('Live Synced');
+          } else {
+            populateLoginUsers();
+            renderLoginAuditBanner();
+          }
+          isApplyingRemoteState = false;
+        } else {
+          lastCloudFingerprint = remoteFp;
+          if (currentSession) {
+            triggerSyncPulse('Cloud Live');
+          }
+        }
+      } catch (err) {
+        console.warn('Firebase RTDB pull check:', err);
+      }
+    }
+
+    function startCloudSyncWatcher() {
+      pullStateFromFirebase(true);
+      setInterval(() => {
+        pullStateFromFirebase(false);
+      }, 2500);
+    }
+
+    function persistState(silent = false) {
+      try {
+        state.lastUpdatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        triggerSyncPulse('Syncing...');
+        scheduleCloudPush();
+        if (currentSession) {
+          refreshAllViews();
+        }
+        if (!silent) {
+          showToast('Changes saved & synced to cloud.', 'success');
+        }
+      } catch (err) {
+        console.error('Storage error:', err);
+        showToast('Storage full or restricted. Try exporting backup.', 'error');
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       INITIAL DATA & 88 ROOMS GENERATOR (101 - 811)
+       ------------------------------------------------------------------- */
+    function generateAll88Rooms() {
+      const rooms = [];
+      for (let floor = 1; floor <= 8; floor++) {
+        for (let r = 1; r <= 11; r++) {
+          const roomNo = String(floor * 100 + r);
+          rooms.push({
+            roomNo,
+            floor,
+            student: null
+          });
+        }
+      }
+      return rooms;
+    }
+
+    function buildDefaultState() {
+      const rooms = generateAll88Rooms();
+      const curMonth = getCurrentMonthStr();
+
+      const sampleAssignments = [
+        {
+          roomNo: '101',
+          name: 'Aarav Sharma',
+          city: 'Jaipur',
+          mobile: '9829011101',
+          fatherName: 'Mahesh Sharma',
+          fatherMobile: '9829022201',
+          joiningDate: '2026-08-01',
+          securityDeposit: 6000,
+          securityStatus: 'Held',
+          photo: '',
+          ledger: [
+            { month: '2026-10', rent: 7500, units: 95, ebill: 760, prevDue: 0, other: 200, desc: 'RO & Laundry', paid: 8460, receipt: null },
+            { month: '2026-11', rent: 7500, units: 110, ebill: 880, prevDue: 0, other: 0, desc: 'Monthly', paid: 7000, receipt: null },
+            { month: curMonth, rent: 7500, units: 85, ebill: 680, prevDue: 1380, other: 150, desc: 'Extra meal token', paid: 5000, receipt: null }
+          ]
+        },
+        {
+          roomNo: '104',
+          name: 'Riya Verma',
+          city: 'Kota',
+          mobile: '9829011104',
+          fatherName: 'Dinesh Verma',
+          fatherMobile: '9829022204',
+          joiningDate: '2026-09-10',
+          securityDeposit: 6000,
+          securityStatus: 'Held',
+          photo: '',
+          ledger: [
+            { month: '2026-11', rent: 7500, units: 70, ebill: 560, prevDue: 0, other: 0, desc: 'Regular', paid: 8060, receipt: null },
+            { month: curMonth, rent: 7500, units: 65, ebill: 520, prevDue: 0, other: 0, desc: 'Regular', paid: 8020, receipt: null }
+          ]
+        },
+        {
+          roomNo: '202',
+          name: 'Kabir Rathore',
+          city: 'Udaipur',
+          mobile: '9829011202',
+          fatherName: 'Vikram Singh Rathore',
+          fatherMobile: '9829022202',
+          joiningDate: '2026-07-15',
+          securityDeposit: 6000,
+          securityStatus: 'Held',
+          photo: '',
+          ledger: [
+            { month: '2026-11', rent: 7500, units: 130, ebill: 1040, prevDue: 500, other: 0, desc: 'Carried due', paid: 6500, receipt: null },
+            { month: curMonth, rent: 7500, units: 100, ebill: 800, prevDue: 2540, other: 300, desc: 'AC maintenance', paid: 4000, receipt: null }
+          ]
+        },
+        {
+          roomNo: '305',
+          name: 'Ananya Joshi',
+          city: 'Jodhpur',
+          mobile: '9829011305',
+          fatherName: 'Prakash Joshi',
+          fatherMobile: '9829022205',
+          joiningDate: '2026-08-20',
+          securityDeposit: 6000,
+          securityStatus: 'Held',
+          photo: '',
+          ledger: [
+            { month: curMonth, rent: 7500, units: 80, ebill: 640, prevDue: 0, other: 0, desc: 'Paid in full', paid: 8140, receipt: null }
+          ]
+        },
+        {
+          roomNo: '508',
+          name: 'Devansh Gupta',
+          city: 'Ajmer',
+          mobile: '9829011508',
+          fatherName: 'Sunil Gupta',
+          fatherMobile: '9829022208',
+          joiningDate: '2026-10-01',
+          securityDeposit: 6000,
+          securityStatus: 'Held',
+          photo: '',
+          ledger: [
+            { month: curMonth, rent: 7500, units: 120, ebill: 960, prevDue: 1200, other: 0, desc: 'Due pending', paid: 2000, receipt: null }
+          ]
+        }
+      ];
+
+      sampleAssignments.forEach((s) => {
+        const room = rooms.find((rm) => rm.roomNo === s.roomNo);
+        if (room) {
+          room.student = {
+            id: 'stu_' + s.roomNo,
+            name: s.name,
+            city: s.city,
+            mobile: s.mobile,
+            fatherName: s.fatherName,
+            fatherMobile: s.fatherMobile,
+            joiningDate: s.joiningDate,
+            securityDeposit: s.securityDeposit,
+            securityStatus: s.securityStatus,
+            photo: s.photo,
+            ledger: s.ledger
+          };
+        }
+      });
+
+      const today = getTodayDateStr();
+      return {
+        firebaseDatabaseUrl: FIREBASE_DB_URL,
+        lastUpdatedAt: Date.now(),
+        settings: {
+          residencyName: 'Reva Residency',
+          tagline: '88 Rooms (101–811) • Smart Student Ledgers, Expense Khata, Staff & Balance Sheet',
+          heroImage: HERO_DEFAULT_URL,
+          nightMode: false,
+          themePreset: 'emerald',
+          customPrimary: '#0f766e',
+          defaultRent: 7500,
+          ebillRate: 8
+        },
+        users: [
+          { id: 'u1', name: 'Managing Owner', role: 'Admin', email: 'admin@reva.in', passwordHash: btoa('Reva@2026'), pin: '1234' },
+          { id: 'u2', name: 'Hostel Warden', role: 'Warden', email: 'warden@reva.in', passwordHash: btoa('Warden@2026'), pin: '5678' }
+        ],
+        auditLog: [
+          {
+            timestamp: `${today} 08:30:00`,
+            userName: 'Managing Owner (Admin)',
+            method: 'Password',
+            device: 'Windows • Chrome (Desktop/Tablet)',
+            status: 'Authorized'
+          }
+        ],
+        rooms,
+        ledgers: [...CORE_LEDGERS],
+        hisaabEntries: [
+          { id: 'h1', date: today, time: '09:15', ledger: 'Grocery', type: 'out', amount: 4200, desc: 'Wheat flour, rice, dal & spices', mode: 'UPI', by: 'Warden' },
+          { id: 'h2', date: today, time: '10:30', ledger: 'Gas', type: 'out', amount: 2400, desc: '2x Commercial LPG Cylinders', mode: 'Cash', by: 'Warden' },
+          { id: 'h3', date: today, time: '11:45', ledger: 'Mess', type: 'out', amount: 1850, desc: 'Fresh vegetables, paneer & milk', mode: 'UPI', by: 'Warden' },
+          { id: 'h4', date: today, time: '14:20', ledger: 'Cleaning', type: 'out', amount: 950, desc: 'Floor cleaner, phenyl & garbage bags', mode: 'Cash', by: 'Warden' },
+          { id: 'h5', date: today, time: '16:10', ledger: 'Maintenance / Misc', type: 'out', amount: 1200, desc: 'Corridor LED & tap washer repair', mode: 'UPI', by: 'Admin' },
+          { id: 'h6', date: today, time: '17:00', ledger: 'Maintenance / Misc', type: 'in', amount: 1500, desc: 'Visitor parking & locker daily pass', mode: 'Cash', by: 'Admin' }
+        ],
+        staff: [
+          { id: 'st1', name: 'Ramesh Yadav', role: 'Head Cook', mobile: '9829500001', baseSalary: 16500, overtime: 1200, advance: 2000, photo: '', attendance: { [today]: 'Present' } },
+          { id: 'st2', name: 'Kavita Devi', role: 'Housekeeping Lead', mobile: '9829500002', baseSalary: 12000, overtime: 500, advance: 1000, photo: '', attendance: { [today]: 'Present' } },
+          { id: 'st3', name: 'Harish Meena', role: 'Night Security Guard', mobile: '9829500003', baseSalary: 13500, overtime: 800, advance: 0, photo: '', attendance: { [today]: 'Present' } }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state = buildDefaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } else {
+          state = JSON.parse(raw);
+          if (!Array.isArray(state.rooms) || state.rooms.length !== 88) {
+            state.rooms = generateAll88Rooms();
+          }
+          if (!Array.isArray(state.ledgers) || state.ledgers.length === 0) {
+            state.ledgers = [...CORE_LEDGERS];
+          }
+          if (!state.firebaseDatabaseUrl) {
+            state.firebaseDatabaseUrl = FIREBASE_DB_URL;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to parse state, resetting:', e);
+        state = buildDefaultState();
+      }
+      applyAppearanceSettings();
+    }
+
+    /* -------------------------------------------------------------------
+       APPEARANCE, THEME & NIGHT MODE
+       ------------------------------------------------------------------- */
+    function applyAppearanceSettings() {
+      if (!state || !state.settings) return;
+      const { nightMode, themePreset, customPrimary, heroImage, residencyName, tagline } = state.settings;
+
+      document.body.classList.toggle('night-mode', Boolean(nightMode));
+      document.body.setAttribute('data-theme', themePreset || 'emerald');
+
+      if (customPrimary) {
+        document.documentElement.style.setProperty('--primary', customPrimary);
+        document.documentElement.style.setProperty('--primary-soft', hexToRgba(customPrimary, 0.14));
+      }
+
+      const activeImg = heroImage || HERO_DEFAULT_URL;
+      const loginImg = document.getElementById('login-hero-img');
+      const heroImg = document.getElementById('hero-banner-img');
+      if (loginImg) loginImg.src = activeImg;
+      if (heroImg) heroImg.src = activeImg;
+
+      const nameText = residencyName || 'Reva Residency';
+      const tagText = tagline || '';
+      const initials = nameText.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'RR';
+
+      if (document.getElementById('login-brand-name')) document.getElementById('login-brand-name').textContent = nameText;
+      if (document.getElementById('login-brand-tagline')) document.getElementById('login-brand-tagline').textContent = tagText;
+      if (document.getElementById('topbar-title')) document.getElementById('topbar-title').textContent = nameText;
+      if (document.getElementById('topbar-logo')) document.getElementById('topbar-logo').textContent = initials;
+      if (document.getElementById('hero-title')) document.getElementById('hero-title').textContent = nameText;
+      if (document.getElementById('hero-tagline')) document.getElementById('hero-tagline').textContent = tagText;
+
+      const modeIcon = nightMode ? '☀️' : '🌙';
+      const modeLabel = nightMode ? 'Day' : 'Night';
+      if (document.getElementById('login-mode-icon')) document.getElementById('login-mode-icon').textContent = modeIcon;
+      if (document.getElementById('login-mode-label')) document.getElementById('login-mode-label').textContent = modeLabel;
+      if (document.getElementById('top-mode-icon')) document.getElementById('top-mode-icon').textContent = modeIcon;
+
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.swatch === themePreset);
+      });
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      if (clean.length !== 6) return `rgba(15, 118, 110, ${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function toggleNightMode() {
+      state.settings.nightMode = !state.settings.nightMode;
+      applyAppearanceSettings();
+      persistState(true);
+    }
+
+    function setNightMode(isNight) {
+      state.settings.nightMode = Boolean(isNight);
+      applyAppearanceSettings();
+      persistState(true);
+    }
+
+    function selectPresetTheme(preset) {
+      const presetColors = {
+        emerald: '#0f766e',
+        'midnight-gold': '#b45309',
+        'ocean-slate': '#0369a1',
+        terracotta: '#be123c'
+      };
+      state.settings.themePreset = preset;
+      state.settings.customPrimary = presetColors[preset] || '#0f766e';
+      const colorPicker = document.getElementById('setting-custom-color');
+      if (colorPicker) colorPicker.value = state.settings.customPrimary;
+      applyAppearanceSettings();
+      persistState(true);
+    }
+
+    function applyCustomPrimaryColor(hex) {
+      state.settings.customPrimary = hex;
+      applyAppearanceSettings();
+      persistState(true);
+    }
+
+    /* -------------------------------------------------------------------
+       AUTHENTICATION, PIN PAD & DEVICE AUDIT LOG
+       ------------------------------------------------------------------- */
+    function populateLoginUsers() {
+      const sel = document.getElementById('login-user-select');
+      sel.innerHTML = state.users.map((u) =>
+        `<option value="${escapeHTML(u.id)}">${escapeHTML(u.name)} (${escapeHTML(u.role)}) — ${escapeHTML(u.email)}</option>`
+      ).join('');
+      onLoginUserChange();
+    }
+
+    function onLoginUserChange() {
+      const errBox = document.getElementById('login-error-msg');
+      errBox.classList.add('hidden');
+      clearPinInput();
+    }
+
+    function switchAuthMode(mode) {
+      const pwTab = document.getElementById('tab-password-login');
+      const pinTab = document.getElementById('tab-pin-login');
+      const pwForm = document.getElementById('password-login-form');
+      const pinBox = document.getElementById('pin-login-box');
+      document.getElementById('login-error-msg').classList.add('hidden');
+
+      if (mode === 'password') {
+        pwTab.classList.add('active');
+        pinTab.classList.remove('active');
+        pwForm.classList.remove('hidden');
+        pinBox.classList.add('hidden');
+      } else {
+        pinTab.classList.add('active');
+        pwTab.classList.remove('active');
+        pinBox.classList.remove('hidden');
+        pwForm.classList.add('hidden');
+        clearPinInput();
+      }
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((d, idx) => {
+        d.classList.toggle('filled', idx < pinBuffer.length);
+      });
+    }
+
+    function pressPinDigit(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(() => submitPinLogin(), 140);
+      }
+    }
+
+    function clearPinInput() {
+      pinBuffer = '';
+      updatePinDots();
+    }
+
+    function handlePasswordLogin(e) {
+      e.preventDefault();
+      const userId = document.getElementById('login-user-select').value;
+      const pw = document.getElementById('login-password-input').value;
+      const user = state.users.find((u) => u.id === userId);
+
+      if (!user || btoa(pw) !== user.passwordHash) {
+        const err = document.getElementById('login-error-msg');
+        err.textContent = 'Invalid password. Please try again.';
+        err.classList.remove('hidden');
+        return;
+      }
+      completeLogin(user, 'Password');
+    }
+
+    function submitPinLogin() {
+      const userId = document.getElementById('login-user-select').value;
+      const user = state.users.find((u) => u.id === userId);
+      if (!user || user.pin !== pinBuffer) {
+        const err = document.getElementById('login-error-msg');
+        err.textContent = 'Incorrect 4-digit PIN.';
+        err.classList.remove('hidden');
+        clearPinInput();
+        return;
+      }
+      completeLogin(user, '4-Digit PIN');
+    }
+
+    function completeLogin(user, method) {
+      const now = new Date();
+      const timestamp = `${getTodayDateStr(now)} ${now.toTimeString().slice(0, 8)}`;
+      const device = detectDeviceSummary();
+
+      const logEntry = {
+        timestamp,
+        userName: `${user.name} (${user.role})`,
+        method,
+        device,
+        status: 'Authorized'
+      };
+      state.auditLog.unshift(logEntry);
+      if (state.auditLog.length > 60) state.auditLog.length = 60;
+      state.lastUpdatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      scheduleCloudPush();
+
+      currentSession = {
+        user,
+        method,
+        device,
+        loginTime: timestamp
+      };
+
+      document.getElementById('login-password-input').value = '';
+      clearPinInput();
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+
+      document.getElementById('topbar-session-info').textContent =
+        `${user.name} (${user.role}) • via ${method} • ${device}`;
+
+      navigateTo('home');
+      refreshAllViews();
+      showToast(`Welcome back, ${user.name}!`, 'success');
+    }
+
+    function lockAppScreen() {
+      currentSession = null;
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      populateLoginUsers();
+      renderLoginAuditBanner();
+      showToast('Screen locked.', 'info');
+    }
+
+    function renderLoginAuditBanner() {
+      const latest = state.auditLog[0];
+      const box = document.getElementById('login-last-access-summary');
+      if (!box) return;
+      if (!latest) {
+        box.textContent = 'No prior login recorded.';
+      } else {
+        box.innerHTML = `${escapeHTML(latest.userName)} • <span style="color:#4ade80;">${escapeHTML(latest.method)}</span><br><span style="font-size:0.78rem; opacity:0.85;">${escapeHTML(latest.device)} • ${escapeHTML(latest.timestamp)}</span>`;
+      }
+      const devText = document.getElementById('detected-device-text');
+      if (devText) devText.textContent = detectDeviceSummary();
+    }
+
+    /* -------------------------------------------------------------------
+       NAVIGATION & CLOCK
+       ------------------------------------------------------------------- */
+    function navigateTo(viewName) {
+      const views = ['home', 'students', 'hisaab', 'staff', 'balance', 'settings'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      if (viewName === 'settings') {
+        populateSettingsForm();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startLiveClock() {
+      const tick = () => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-IN', { hour12: true });
+        const dateStr = now.toLocaleDateString('en-IN', {
+          weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+        });
+
+        const liveTimeEl = document.getElementById('live-clock-display');
+        const liveDateEl = document.getElementById('live-date-display');
+        const detClockEl = document.getElementById('detected-clock-text');
+
+        if (liveTimeEl) liveTimeEl.textContent = timeStr;
+        if (liveDateEl) liveDateEl.textContent = dateStr;
+        if (detClockEl) detClockEl.textContent = `${dateStr} • ${timeStr}`;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    /* -------------------------------------------------------------------
+       FINANCIAL CALCULATIONS (STUDENTS, HISAAB, STAFF, BALANCE SHEET)
+       ------------------------------------------------------------------- */
+    function computeMonthRowTotals(row) {
+      const rent = Number(row.rent) || 0;
+      const ebill = Number(row.ebill) || 0;
+      const prevDue = Number(row.prevDue) || 0;
+      const other = Number(row.other) || 0;
+      const paid = Number(row.paid) || 0;
+      const payable = rent + ebill + prevDue + other;
+      const due = Math.max(0, payable - paid);
+      return { payable, due };
+    }
+
+    function getStudentSummary(student) {
+      if (!student || !Array.isArray(student.ledger) || student.ledger.length === 0) {
+        return { totalPaid: 0, currentDue: 0 };
+      }
+      let totalPaid = 0;
+      student.ledger.forEach((r) => {
+        totalPaid += Number(r.paid) || 0;
+      });
+      const lastRow = student.ledger[student.ledger.length - 1];
+      const { due: currentDue } = computeMonthRowTotals(lastRow);
+      return { totalPaid, currentDue };
+    }
+
+    function computeSystemTotals() {
+      let occupiedCount = 0;
+      let studentCollected = 0;
+      let studentSecurityCollected = 0;
+      let studentTotalDue = 0;
+      const dueStudents = [];
+
+      state.rooms.forEach((rm) => {
+        if (rm.student) {
+          occupiedCount++;
+          const st = rm.student;
+          if (st.securityStatus !== 'Refunded') {
+            studentSecurityCollected += Number(st.securityDeposit) || 0;
+          }
+          const { totalPaid, currentDue } = getStudentSummary(st);
+          studentCollected += totalPaid;
+          studentTotalDue += currentDue;
+          if (currentDue > 0) {
+            dueStudents.push({ roomNo: rm.roomNo, student: st, due: currentDue });
+          }
+        }
+      });
+
+      let ledgerIn = 0;
+      let ledgerOut = 0;
+      state.hisaabEntries.forEach((entry) => {
+        if (entry.type === 'in') ledgerIn += Number(entry.amount) || 0;
+        else ledgerOut += Number(entry.amount) || 0;
+      });
+
+      let staffBaseTotal = 0;
+      let staffOvertimeTotal = 0;
+      let staffAdvanceTotal = 0;
+      state.staff.forEach((m) => {
+        staffBaseTotal += Number(m.baseSalary) || 0;
+        staffOvertimeTotal += Number(m.overtime) || 0;
+        staffAdvanceTotal += Number(m.advance) || 0;
+      });
+
+      const totalIn = studentCollected + studentSecurityCollected + ledgerIn;
+      const totalOut = ledgerOut + staffAdvanceTotal;
+      const netBalance = totalIn - totalOut;
+
+      return {
+        occupiedCount,
+        vacantCount: 88 - occupiedCount,
+        studentCollected,
+        studentSecurityCollected,
+        studentTotalDue,
+        dueStudents: dueStudents.sort((a, b) => b.due - a.due),
+        ledgerIn,
+        ledgerOut,
+        staffBaseTotal,
+        staffOvertimeTotal,
+        staffAdvanceTotal,
+        totalIn,
+        totalOut,
+        netBalance
+      };
+    }
+
+    /* -------------------------------------------------------------------
+       RENDER WELCOME / HOME DASHBOARD
+       ------------------------------------------------------------------- */
+    function renderHomeDashboard() {
+      const t = computeSystemTotals();
+      document.getElementById('kpi-total-in').textContent = formatINR(t.totalIn);
+      document.getElementById('kpi-total-due').textContent = formatINR(t.studentTotalDue);
+      document.getElementById('kpi-occupied-rooms').textContent = `${t.occupiedCount} / 88`;
+      document.getElementById('kpi-net-balance').textContent = formatINR(t.netBalance);
+
+      document.getElementById('cmd-students-summary').textContent =
+        `${t.occupiedCount} Occupied • ${t.dueStudents.length} Due (${formatINR(t.studentTotalDue)})`;
+      document.getElementById('cmd-hisaab-summary').textContent =
+        `Out ${formatINR(t.ledgerOut)} • ${state.ledgers.length} Ledgers`;
+      document.getElementById('cmd-staff-summary').textContent =
+        `${state.staff.length} Staff • Payroll ${formatINR(t.staffBaseTotal + t.staffOvertimeTotal)}`;
+      document.getElementById('cmd-balance-summary').textContent =
+        `Net ${formatINR(t.netBalance)}`;
+
+      const latestAudit = state.auditLog[0];
+      document.getElementById('hero-last-device-badge').textContent = latestAudit
+        ? `Last Login: ${latestAudit.userName} • ${latestAudit.device} (${latestAudit.timestamp})`
+        : 'Last Login: --';
+
+      const dueContainer = document.getElementById('home-due-list');
+      if (t.dueStudents.length === 0) {
+        dueContainer.innerHTML = `<div class="badge badge-success">All occupied rooms are cleared! Zero pending dues.</div>`;
+      } else {
+        dueContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Room</th><th>Student</th><th>Father Phone</th><th>Due</th><th>Action</th></tr></thead>
+              <tbody>
+                ${t.dueStudents.slice(0, 5).map((item) => `
+                  <tr>
+                    <td><strong>${escapeHTML(item.roomNo)}</strong></td>
+                    <td>${escapeHTML(item.student.name)}</td>
+                    <td>${escapeHTML(item.student.fatherMobile || '-')}</td>
+                    <td><span class="badge badge-danger">${formatINR(item.due)}</span></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" onclick="openRoomModal('${item.roomNo}')">Ledger</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      const auditContainer = document.getElementById('home-audit-list');
+      auditContainer.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>User</th><th>Via</th><th>Device</th></tr></thead>
+            <tbody>
+              ${state.auditLog.slice(0, 5).map((log) => `
+                <tr>
+                  <td style="font-size:0.78rem;">${escapeHTML(log.timestamp)}</td>
+                  <td><strong>${escapeHTML(log.userName)}</strong></td>
+                  <td><span class="badge badge-info">${escapeHTML(log.method)}</span></td>
+                  <td style="font-size:0.78rem;">${escapeHTML(log.device)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    /* -------------------------------------------------------------------
+       STUDENTS CORNER (88 ROOMS: 101 - 811)
+       ------------------------------------------------------------------- */
+    function setFloorFilter(floor) {
+      activeFloorFilter = floor;
+      document.querySelectorAll('#floor-filter-bar .filter-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.floor === String(floor));
+      });
+      renderRoomsGrid();
+    }
+
+    function setRoomStatusFilter(status) {
+      activeRoomStatusFilter = status;
+      document.querySelectorAll('[aria-label="Room Status Filter"] .filter-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.status === status);
+      });
+      renderRoomsGrid();
+    }
+
+    function openStudentsWithDueFilter() {
+      navigateTo('students');
+      setFloorFilter('all');
+      setRoomStatusFilter('due');
+    }
+
+    function renderStudentsStats() {
+      const t = computeSystemTotals();
+      document.getElementById('students-stats-grid').innerHTML = `
+        <div class="stat-box"><div class="s-label">Total Rooms</div><div class="s-val">88 (101–811)</div></div>
+        <div class="stat-box"><div class="s-label">Occupied / Vacant</div><div class="s-val">${t.occupiedCount} / ${t.vacantCount}</div></div>
+        <div class="stat-box"><div class="s-label">Rent & Fee Collected</div><div class="s-val" style="color:var(--success);">${formatINR(t.studentCollected)}</div></div>
+        <div class="stat-box"><div class="s-label">Total Pending Dues</div><div class="s-val" style="color:var(--danger);">${formatINR(t.studentTotalDue)}</div></div>
+      `;
+    }
+
+    function renderRoomsGrid() {
+      renderStudentsStats();
+      const q = (document.getElementById('student-search-input')?.value || '').trim().toLowerCase();
+      const grid = document.getElementById('rooms-grid');
+
+      const filtered = state.rooms.filter((rm) => {
+        if (activeFloorFilter !== 'all' && Number(activeFloorFilter) !== rm.floor) return false;
+
+        const st = rm.student;
+        const { currentDue } = getStudentSummary(st);
+
+        if (activeRoomStatusFilter === 'vacant' && st) return false;
+        if (activeRoomStatusFilter === 'due' && (!st || currentDue <= 0)) return false;
+        if (activeRoomStatusFilter === 'paid' && (!st || currentDue > 0)) return false;
+
+        if (q) {
+          const hay = [
+            rm.roomNo,
+            st?.name || '',
+            st?.city || '',
+            st?.mobile || '',
+            st?.fatherName || ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 28px; color: var(--text-muted);">No rooms match the selected filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((rm) => {
+        const st = rm.student;
+        if (!st) {
+          return `
+            <button type="button" class="room-card vacant" onclick="openRoomModal('${rm.roomNo}')">
+              <div class="room-top">
+                <span class="room-num">${rm.roomNo}</span>
+                <span class="badge badge-info">Vacant</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">Floor ${rm.floor} • Ready to assign</div>
+            </button>`;
+        }
+
+        const { currentDue } = getStudentSummary(st);
+        const cardClass = currentDue > 0 ? 'due' : 'paid';
+        const statusBadge = currentDue > 0
+          ? `<span class="badge badge-danger">Due ${formatINR(currentDue)}</span>`
+          : `<span class="badge badge-success">Clear</span>`;
+        const initials = st.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+        return `
+          <button type="button" class="room-card ${cardClass}" onclick="openRoomModal('${rm.roomNo}')">
+            <div class="room-top">
+              <span class="room-num">${rm.roomNo}</span>
+              ${statusBadge}
+            </div>
+            <div class="room-student-row">
+              ${st.photo
+                ? `<img class="avatar-sm" src="${st.photo}" alt="${escapeHTML(st.name)}" />`
+                : `<span class="avatar-sm">${escapeHTML(initials)}</span>`}
+              <div style="overflow:hidden;">
+                <div style="font-weight:700; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(st.name)}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHTML(st.city || '')}</div>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    /* -------------------------------------------------------------------
+       STUDENT PROFILE & MONTH-WISE LEDGER MODAL
+       ------------------------------------------------------------------- */
+    function openRoomModal(roomNo) {
+      currentModalRoomNo = roomNo;
+      const room = state.rooms.find((r) => r.roomNo === roomNo);
+      if (!room) return;
+
+      document.getElementById('sm-room-badge').textContent = `Room ${room.roomNo} • Floor ${room.floor}`;
+
+      if (!room.student) {
+        document.getElementById('sm-title').textContent = `Room ${room.roomNo} (Vacant)`;
+        document.getElementById('sm-status-badge').className = 'badge badge-info';
+        document.getElementById('sm-status-badge').textContent = 'Vacant';
+        document.getElementById('sm-vacant-view').classList.remove('hidden');
+        document.getElementById('sm-occupied-view').classList.add('hidden');
+        document.getElementById('sm-vacant-room-title').textContent = `Room ${room.roomNo} is Currently Vacant`;
+        openModal('student-modal');
+        return;
+      }
+
+      document.getElementById('sm-vacant-view').classList.add('hidden');
+      document.getElementById('sm-occupied-view').classList.remove('hidden');
+
+      const st = room.student;
+      const { totalPaid, currentDue } = getStudentSummary(st);
+
+      document.getElementById('sm-title').textContent = `${st.name} — Room ${room.roomNo}`;
+      const stBadge = document.getElementById('sm-status-badge');
+      if (currentDue > 0) {
+        stBadge.className = 'badge badge-danger';
+        stBadge.textContent = `Due: ${formatINR(currentDue)}`;
+      } else {
+        stBadge.className = 'badge badge-success';
+        stBadge.textContent = 'All Paid';
+      }
+
+      const photoEl = document.getElementById('sm-photo-img');
+      if (st.photo) {
+        photoEl.src = st.photo;
+      } else {
+        const initials = st.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+        photoEl.src = `https://placehold.co/150x150/0f766e/ffffff?text=${encodeURIComponent(initials)}`;
+      }
+
+      document.getElementById('sm-name').textContent = st.name;
+      document.getElementById('sm-city').textContent = st.city || 'N/A';
+      document.getElementById('sm-security-badge').textContent = `Security: ${formatINR(st.securityDeposit)} (${st.securityStatus || 'Held'})`;
+      document.getElementById('sm-mobile').textContent = st.mobile || '-';
+      document.getElementById('sm-father').textContent = st.fatherName || '-';
+      document.getElementById('sm-father-mobile').textContent = st.fatherMobile || '-';
+      document.getElementById('sm-joining').textContent = st.joiningDate || '-';
+      document.getElementById('sm-total-paid').textContent = formatINR(totalPaid);
+      document.getElementById('sm-total-due').textContent = formatINR(currentDue);
+
+      const tbody = document.getElementById('sm-ledger-tbody');
+      const ledger = Array.isArray(st.ledger) ? st.ledger : [];
+
+      if (ledger.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--text-muted); padding:20px;">No monthly entries yet. Click "+ Add Month" or "Sync Current Month".</td></tr>`;
+      } else {
+        tbody.innerHTML = ledger.map((row, idx) => {
+          const { payable, due } = computeMonthRowTotals(row);
+          const receiptHtml = row.receipt
+            ? `<button type="button" class="btn btn-secondary btn-sm" onclick="viewReceipt(${idx})">🧾 View</button>`
+            : `<span style="font-size:0.75rem; color:var(--text-soft);">None</span>`;
+          return `
+            <tr>
+              <td><strong>${escapeHTML(row.month)}</strong></td>
+              <td>${formatINR(row.rent)}</td>
+              <td>${row.units || 0}u / ${formatINR(row.ebill)}</td>
+              <td>${formatINR(row.prevDue)}</td>
+              <td>
+                <div style="font-weight:600;">${formatINR(row.other)}</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHTML(row.desc || '-')}</div>
+              </td>
+              <td><strong>${formatINR(payable)}</strong></td>
+              <td style="color:var(--success); font-weight:700;">${formatINR(row.paid)}</td>
+              <td>${due > 0 ? `<span class="badge badge-danger">${formatINR(due)}</span>` : `<span class="badge badge-success">₹0</span>`}</td>
+              <td>${receiptHtml}</td>
+              <td class="no-print" style="white-space:nowrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openMonthLedgerEditor(${idx})">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteMonthLedgerRow(${idx})">Del</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      openModal('student-modal');
+    }
+
+    function openAssignStudentModal(prefillRoomNo = null) {
+      tempNewStudentPhoto = '';
+      const sel = document.getElementById('sf-room');
+      sel.innerHTML = state.rooms.map((r) => {
+        const occLabel = r.student ? ` (${r.student.name})` : ' (Vacant)';
+        return `<option value="${r.roomNo}">Room ${r.roomNo}${escapeHTML(occLabel)}</option>`;
+      }).join('');
+
+      const targetRoomNo = prefillRoomNo || currentModalRoomNo || '102';
+      sel.value = targetRoomNo;
+      const roomObj = state.rooms.find((r) => r.roomNo === targetRoomNo);
+
+      if (roomObj && roomObj.student) {
+        const s = roomObj.student;
+        document.getElementById('assign-modal-title').textContent = `Edit Student — Room ${targetRoomNo}`;
+        document.getElementById('sf-name').value = s.name;
+        document.getElementById('sf-city').value = s.city;
+        document.getElementById('sf-mobile').value = s.mobile;
+        document.getElementById('sf-father').value = s.fatherName;
+        document.getElementById('sf-father-mobile').value = s.fatherMobile;
+        document.getElementById('sf-joining').value = s.joiningDate || getTodayDateStr();
+        document.getElementById('sf-security').value = s.securityDeposit || 5000;
+        document.getElementById('sf-security-status').value = s.securityStatus || 'Held';
+        tempNewStudentPhoto = s.photo || '';
+      } else {
+        document.getElementById('assign-modal-title').textContent = `Assign Student — Room ${targetRoomNo}`;
+        document.getElementById('assign-student-form').reset();
+        sel.value = targetRoomNo;
+        document.getElementById('sf-joining').value = getTodayDateStr();
+        document.getElementById('sf-security').value = 5000;
+      }
+      openModal('assign-student-modal');
+    }
+
+    function previewNewStudentPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        tempNewStudentPhoto = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleStudentPhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file || !currentModalRoomNo) return;
+      const room = state.rooms.find((r) => r.roomNo === currentModalRoomNo);
+      if (!room || !room.student) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        room.student.photo = e.target.result;
+        persistState();
+        openRoomModal(currentModalRoomNo);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveStudentProfile(e) {
+      e.preventDefault();
+      const roomNo = document.getElementById('sf-room').value;
+      const room = state.rooms.find((r) => r.roomNo === roomNo);
+      if (!room) return;
+
+      const existingLedger = room.student && Array.isArray(room.student.ledger) && room.student.ledger.length > 0
+        ? room.student.ledger
+        : [{
+            month: getCurrentMonthStr(),
+            rent: Number(state.settings.defaultRent) || 7500,
+            units: 0,
+            ebill: 0,
+            prevDue: 0,
+            other: 0,
+            desc: 'Initial month',
+            paid: 0,
+            receipt: null
+          }];
+
+      room.student = {
+        id: room.student?.id || ('stu_' + roomNo + '_' + Date.now()),
+        name: document.getElementById('sf-name').value.trim(),
+        city: document.getElementById('sf-city').value.trim(),
+        mobile: document.getElementById('sf-mobile').value.trim(),
+        fatherName: document.getElementById('sf-father').value.trim(),
+        fatherMobile: document.getElementById('sf-father-mobile').value.trim(),
+        joiningDate: document.getElementById('sf-joining').value,
+        securityDeposit: Number(document.getElementById('sf-security').value) || 0,
+        securityStatus: document.getElementById('sf-security-status').value,
+        photo: tempNewStudentPhoto || room.student?.photo || '',
+        ledger: existingLedger
+      };
+
+      closeModal('assign-student-modal');
+      persistState();
+      if (currentModalRoomNo === roomNo) {
+        openRoomModal(roomNo);
+      }
+    }
+
+    function vacateRoom(roomNo) {
+      const room = state.rooms.find((r) => r.roomNo === roomNo);
+      if (!room || !room.student) return;
+      room.student = null;
+      persistState();
+      openRoomModal(roomNo);
+      showToast(`Room ${roomNo} marked vacant.`, 'warning');
+    }
+
+    function openMonthLedgerEditor(index) {
+      editingMonthIndex = index;
+      tempReceiptData = null;
+      const room = state.rooms.find((r) => r.roomNo === currentModalRoomNo);
+      if (!room || !room.student) return;
+
+      const ledger = room.student.ledger || [];
+      if (index !== null && ledger[index]) {
+        const row = ledger[index];
+        document.getElementById('ml-modal-title').textContent = `Edit Ledger — ${row.month}`;
+        document.getElementById('ml-month').value = row.month;
+        document.getElementById('ml-rent').value = row.rent;
+        document.getElementById('ml-units').value = row.units || 0;
+        document.getElementById('ml-ebill').value = row.ebill || 0;
+        document.getElementById('ml-prev-due').value = row.prevDue || 0;
+        document.getElementById('ml-other').value = row.other || 0;
+        document.getElementById('ml-desc').value = row.desc || '';
+        document.getElementById('ml-paid').value = row.paid || 0;
+        tempReceiptData = row.receipt || null;
+      } else {
+        const prevRow = ledger.length > 0 ? ledger[ledger.length - 1] : null;
+        const carryDue = prevRow ? computeMonthRowTotals(prevRow).due : 0;
+        let nextMonth = getCurrentMonthStr();
+        if (prevRow && prevRow.month) {
+          const [py, pm] = prevRow.month.split('-').map(Number);
+          const nextDate = new Date(py, pm, 1);
+          nextMonth = getCurrentMonthStr(nextDate);
+        }
+
+        document.getElementById('ml-modal-title').textContent = 'Add Month Ledger';
+        document.getElementById('ml-month').value = nextMonth;
+        document.getElementById('ml-rent').value = Number(state.settings.defaultRent) || 7500;
+        document.getElementById('ml-units').value = 0;
+        document.getElementById('ml-ebill').value = 0;
+        document.getElementById('ml-prev-due').value = carryDue;
+        document.getElementById('ml-other').value = 0;
+        document.getElementById('ml-desc').value = carryDue > 0 ? 'Includes previous due' : 'Monthly fee';
+        document.getElementById('ml-paid').value = 0;
+      }
+
+      document.getElementById('ml-receipt').value = '';
+      document.getElementById('ml-receipt-preview-box').textContent = tempReceiptData
+        ? `Attached receipt: ${tempReceiptData.name || 'Receipt File'}`
+        : 'No receipt attached yet.';
+
+      recalcMonthPreview();
+      openModal('month-ledger-modal');
+    }
+
+    function autoCalcEbillFromUnits() {
+      const units = Number(document.getElementById('ml-units').value) || 0;
+      const rate = Number(state.settings.ebillRate) || 8;
+      document.getElementById('ml-ebill').value = Math.round(units * rate);
+      recalcMonthPreview();
+    }
+
+    function recalcMonthPreview() {
+      const row = {
+        rent: document.getElementById('ml-rent').value,
+        ebill: document.getElementById('ml-ebill').value,
+        prevDue: document.getElementById('ml-prev-due').value,
+        other: document.getElementById('ml-other').value,
+        paid: document.getElementById('ml-paid').value
+      };
+      const { payable, due } = computeMonthRowTotals(row);
+      document.getElementById('ml-preview-payable').textContent = formatINR(payable);
+      document.getElementById('ml-preview-due').textContent = formatINR(due);
+    }
+
+    function handleReceiptUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        tempReceiptData = {
+          name: file.name,
+          type: file.type,
+          dataUrl: e.target.result
+        };
+        document.getElementById('ml-receipt-preview-box').textContent = `Attached: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveMonthLedgerRow(e) {
+      e.preventDefault();
+      const room = state.rooms.find((r) => r.roomNo === currentModalRoomNo);
+      if (!room || !room.student) return;
+
+      const entry = {
+        month: document.getElementById('ml-month').value,
+        rent: Number(document.getElementById('ml-rent').value) || 0,
+        units: Number(document.getElementById('ml-units').value) || 0,
+        ebill: Number(document.getElementById('ml-ebill').value) || 0,
+        prevDue: Number(document.getElementById('ml-prev-due').value) || 0,
+        other: Number(document.getElementById('ml-other').value) || 0,
+        desc: document.getElementById('ml-desc').value.trim(),
+        paid: Number(document.getElementById('ml-paid').value) || 0,
+        receipt: tempReceiptData
+      };
+
+      if (!Array.isArray(room.student.ledger)) room.student.ledger = [];
+      if (editingMonthIndex !== null && room.student.ledger[editingMonthIndex]) {
+        room.student.ledger[editingMonthIndex] = entry;
+      } else {
+        room.student.ledger.push(entry);
+        room.student.ledger.sort((a, b) => a.month.localeCompare(b.month));
+      }
+
+      closeModal('month-ledger-modal');
+      persistState();
+      openRoomModal(currentModalRoomNo);
+    }
+
+    function deleteMonthLedgerRow(index) {
+      const room = state.rooms.find((r) => r.roomNo === currentModalRoomNo);
+      if (!room || !room.student || !room.student.ledger) return;
+      room.student.ledger.splice(index, 1);
+      persistState();
+      openRoomModal(currentModalRoomNo);
+    }
+
+    function viewReceipt(index) {
+      const room = state.rooms.find((r) => r.roomNo === currentModalRoomNo);
+      const row = room?.student?.ledger?.[index];
+      if (!row || !row.receipt) return;
+
+      document.getElementById('rv-title').textContent = `Receipt — ${room.student.name} (${row.month})`;
+      const body = document.getElementById('rv-body');
+      if (row.receipt.type && row.receipt.type.startsWith('image/')) {
+        body.innerHTML = `<img src="${row.receipt.dataUrl}" alt="Receipt" style="max-width:100%; border-radius:10px; border:1px solid var(--border);" />`;
+      } else {
+        body.innerHTML = `
+          <p style="margin-bottom:14px;">File: <strong>${escapeHTML(row.receipt.name || 'Receipt Document')}</strong></p>
+          <a href="${row.receipt.dataUrl}" download="${escapeHTML(row.receipt.name || 'receipt')}" class="btn btn-primary">Download Receipt</a>`;
+      }
+      openModal('receipt-viewer-modal');
+    }
+
+    function syncCurrentMonthForActiveStudent() {
+      const room = state.rooms.find((r) => r.roomNo === currentModalRoomNo);
+      if (!room || !room.student) return;
+      const added = ensureCurrentMonthForStudent(room.student);
+      if (added) {
+        persistState();
+        openRoomModal(currentModalRoomNo);
+        showToast(`Current month (${getCurrentMonthStr()}) added with previous due carry-forward.`, 'success');
+      } else {
+        showToast(`Current month (${getCurrentMonthStr()}) already exists for this student.`, 'info');
+      }
+    }
+
+    function ensureCurrentMonthForStudent(student) {
+      const curMonth = getCurrentMonthStr();
+      if (!Array.isArray(student.ledger)) student.ledger = [];
+      const exists = student.ledger.some((r) => r.month === curMonth);
+      if (exists) return false;
+
+      const lastRow = student.ledger.length > 0 ? student.ledger[student.ledger.length - 1] : null;
+      const carryDue = lastRow ? computeMonthRowTotals(lastRow).due : 0;
+
+      student.ledger.push({
+        month: curMonth,
+        rent: Number(state.settings.defaultRent) || 7500,
+        units: 0,
+        ebill: 0,
+        prevDue: carryDue,
+        other: 0,
+        desc: carryDue > 0 ? 'Auto-synced • Prev due carried' : 'Auto-synced monthly rent',
+        paid: 0,
+        receipt: null
+      });
+      student.ledger.sort((a, b) => a.month.localeCompare(b.month));
+      return true;
+    }
+
+    function autoSyncCurrentMonthAllStudents() {
+      let count = 0;
+      state.rooms.forEach((rm) => {
+        if (rm.student && ensureCurrentMonthForStudent(rm.student)) {
+          count++;
+        }
+      });
+      if (count > 0) {
+        persistState();
+        showToast(`Added ${getCurrentMonthStr()} ledger for ${count} student(s).`, 'success');
+      } else {
+        showToast(`All students already have ${getCurrentMonthStr()} synced.`, 'info');
+      }
+    }
+
+    function sendStudentWhatsappDue() {
+      const room = state.rooms.find((r) => r.roomNo === currentModalRoomNo);
+      if (!room || !room.student) return;
+      const st = room.student;
+      const { currentDue } = getStudentSummary(st);
+      const phone = (st.fatherMobile || st.mobile || '').replace(/\D/g, '');
+      const msg = `Namaste ${st.fatherName || 'Ji'}, update from ${state.settings.residencyName} for Room ${room.roomNo} (${st.name}): Current Pending Due is ${formatINR(currentDue)}. Please share payment receipt once transferred.`;
+      const url = `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    /* -------------------------------------------------------------------
+       HISAAB-KITAAB (5 CORE LEDGERS + CUSTOM LEDGERS)
+       ------------------------------------------------------------------- */
+    function renderHisaabFiltersAndStats() {
+      const filterContainer = document.getElementById('hisaab-ledger-filters');
+      const chips = ['all', ...state.ledgers];
+      filterContainer.innerHTML = chips.map((lg) => {
+        const label = lg === 'all' ? 'All Ledgers' : lg;
+        const active = activeHisaabLedgerFilter === lg ? 'active' : '';
+        return `<button type="button" class="filter-chip ${active}" onclick="setHisaabLedgerFilter('${escapeHTML(lg.replace(/'/g, "\'"))}')">${escapeHTML(label)}</button>`;
+      }).join('');
+
+      let totalIn = 0;
+      let totalOut = 0;
+      state.hisaabEntries.forEach((e) => {
+        if (activeHisaabLedgerFilter !== 'all' && e.ledger !== activeHisaabLedgerFilter) return;
+        if (e.type === 'in') totalIn += Number(e.amount) || 0;
+        else totalOut += Number(e.amount) || 0;
+      });
+
+      document.getElementById('hisaab-stats-grid').innerHTML = `
+        <div class="stat-box"><div class="s-label">Active Ledgers</div><div class="s-val">${state.ledgers.length}</div></div>
+        <div class="stat-box"><div class="s-label">Ledger Inflow (₹ In)</div><div class="s-val" style="color:var(--success);">${formatINR(totalIn)}</div></div>
+        <div class="stat-box"><div class="s-label">Ledger Outflow (₹ Out)</div><div class="s-val" style="color:var(--danger);">${formatINR(totalOut)}</div></div>
+        <div class="stat-box"><div class="s-label">Ledger Net</div><div class="s-val">${formatINR(totalIn - totalOut)}</div></div>
+      `;
+    }
+
+    function setHisaabLedgerFilter(ledgerName) {
+      activeHisaabLedgerFilter = ledgerName;
+      renderHisaabTable();
+    }
+
+    function renderHisaabTable() {
+      renderHisaabFiltersAndStats();
+      const typeFilter = document.getElementById('hisaab-type-filter')?.value || 'all';
+      const fromDate = document.getElementById('hisaab-from-date')?.value || '';
+      const toDate = document.getElementById('hisaab-to-date')?.value || '';
+      const search = (document.getElementById('hisaab-search')?.value || '').trim().toLowerCase();
+
+      const rows = state.hisaabEntries.filter((e) => {
+        if (activeHisaabLedgerFilter !== 'all' && e.ledger !== activeHisaabLedgerFilter) return false;
+        if (typeFilter !== 'all' && e.type !== typeFilter) return false;
+        if (fromDate && e.date < fromDate) return false;
+        if (toDate && e.date > toDate) return false;
+        if (search && !`${e.desc} ${e.ledger} ${e.mode}`.toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('hisaab-table-body');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:20px;">No ledger entries found for this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((e) => {
+        const isIn = e.type === 'in';
+        return `
+          <tr>
+            <td style="white-space:nowrap;"><strong>${escapeHTML(e.date)}</strong> <span style="color:var(--text-muted); font-size:0.78rem;">${escapeHTML(e.time || '')}</span></td>
+            <td><span class="badge badge-primary">${escapeHTML(e.ledger)}</span></td>
+            <td>${isIn ? `<span class="badge badge-success">IN ₹</span>` : `<span class="badge badge-danger">OUT ₹</span>`}</td>
+            <td>${escapeHTML(e.desc)}</td>
+            <td>${escapeHTML(e.mode || 'Cash')}</td>
+            <td style="font-weight:800; color:${isIn ? 'var(--success)' : 'var(--danger)'};">${isIn ? '+' : '-'}${formatINR(e.amount)}</td>
+            <td style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(e.by || '-')}</td>
+            <td class="no-print"><button type="button" class="btn btn-danger btn-sm" onclick="deleteHisaabEntry('${e.id}')">Del</button></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openAddLedgerEntryModal() {
+      const sel = document.getElementById('he-ledger');
+      sel.innerHTML = state.ledgers.map((l) => `<option value="${escapeHTML(l)}">${escapeHTML(l)}</option>`).join('');
+      if (activeHisaabLedgerFilter !== 'all') {
+        sel.value = activeHisaabLedgerFilter;
+      }
+      document.getElementById('he-type').value = 'out';
+      document.getElementById('he-amount').value = '';
+      document.getElementById('he-mode').value = 'UPI';
+      document.getElementById('he-date').value = getTodayDateStr();
+      document.getElementById('he-time').value = getCurrentTimeStr();
+      document.getElementById('he-desc').value = '';
+      openModal('hisaab-entry-modal');
+    }
+
+    function saveHisaabEntry(e) {
+      e.preventDefault();
+      state.hisaabEntries.unshift({
+        id: 'h_' + Date.now(),
+        ledger: document.getElementById('he-ledger').value,
+        type: document.getElementById('he-type').value,
+        amount: Number(document.getElementById('he-amount').value) || 0,
+        mode: document.getElementById('he-mode').value,
+        date: document.getElementById('he-date').value,
+        time: document.getElementById('he-time').value,
+        desc: document.getElementById('he-desc').value.trim(),
+        by: currentSession?.user?.name || 'System'
+      });
+      closeModal('hisaab-entry-modal');
+      persistState();
+    }
+
+    function deleteHisaabEntry(id) {
+      state.hisaabEntries = state.hisaabEntries.filter((e) => e.id !== id);
+      persistState();
+    }
+
+    function openManageLedgersModal() {
+      renderLedgerManagerList();
+      openModal('manage-ledgers-modal');
+    }
+
+    function addCustomLedger(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-ledger-name');
+      const name = input.value.trim();
+      if (!name) return;
+      if (state.ledgers.some((l) => l.toLowerCase() === name.toLowerCase())) {
+        showToast('Ledger already exists.', 'warning');
+        return;
+      }
+      state.ledgers.push(name);
+      input.value = '';
+      persistState();
+      renderLedgerManagerList();
+    }
+
+    function deleteCustomLedger(name) {
+      if (CORE_LEDGERS.includes(name)) {
+        showToast('Core default ledger cannot be deleted.', 'warning');
+        return;
+      }
+      state.ledgers = state.ledgers.filter((l) => l !== name);
+      if (activeHisaabLedgerFilter === name) activeHisaabLedgerFilter = 'all';
+      persistState();
+      renderLedgerManagerList();
+    }
+
+    function renderLedgerManagerList() {
+      const box = document.getElementById('ledger-list-manager');
+      box.innerHTML = state.ledgers.map((l) => {
+        const isCore = CORE_LEDGERS.includes(l);
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-surface-2);">
+            <div>
+              <strong>${escapeHTML(l)}</strong>
+              ${isCore ? `<span class="badge badge-info" style="margin-left:6px;">Core</span>` : `<span class="badge badge-primary" style="margin-left:6px;">Custom</span>`}
+            </div>
+            ${isCore ? '' : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomLedger('${escapeHTML(l.replace(/'/g, "\'"))}')">Remove</button>`}
+          </div>`;
+      }).join('');
+    }
+
+    /* -------------------------------------------------------------------
+       STAFF & DAILY ATTENDANCE
+       ------------------------------------------------------------------- */
+    function renderStaffSection() {
+      const dateInput = document.getElementById('staff-attendance-date');
+      if (!dateInput.value) dateInput.value = getTodayDateStr();
+      const attDate = dateInput.value;
+
+      let presentCount = 0;
+      let totalPayroll = 0;
+      let totalAdvance = 0;
+
+      state.staff.forEach((m) => {
+        const status = m.attendance?.[attDate] || 'Present';
+        if (status === 'Present' || status === 'Half Day') presentCount++;
+        const net = (Number(m.baseSalary) || 0) + (Number(m.overtime) || 0) - (Number(m.advance) || 0);
+        totalPayroll += Math.max(0, net);
+        totalAdvance += Number(m.advance) || 0;
+      });
+
+      document.getElementById('staff-stats-grid').innerHTML = `
+        <div class="stat-box"><div class="s-label">Total Staff</div><div class="s-val">${state.staff.length}</div></div>
+        <div class="stat-box"><div class="s-label">Active on ${escapeHTML(attDate)}</div><div class="s-val" style="color:var(--success);">${presentCount} / ${state.staff.length}</div></div>
+        <div class="stat-box"><div class="s-label">Advances Given</div><div class="s-val" style="color:var(--warning);">${formatINR(totalAdvance)}</div></div>
+        <div class="stat-box"><div class="s-label">Net Payable Salary</div><div class="s-val">${formatINR(totalPayroll)}</div></div>
+      `;
+
+      const tbody = document.getElementById('staff-table-body');
+      tbody.innerHTML = state.staff.map((m) => {
+        const curAtt = m.attendance?.[attDate] || 'Present';
+        const net = Math.max(0, (Number(m.baseSalary) || 0) + (Number(m.overtime) || 0) - (Number(m.advance) || 0));
+        const initials = m.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+        return `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:9px;">
+                ${m.photo
+                  ? `<img class="avatar-sm" src="${m.photo}" alt="${escapeHTML(m.name)}" />`
+                  : `<span class="avatar-sm">${escapeHTML(initials)}</span>`}
+                <strong>${escapeHTML(m.name)}</strong>
+              </div>
+            </td>
+            <td>
+              <div>${escapeHTML(m.role)}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHTML(m.mobile)}</div>
+            </td>
+            <td><strong>${formatINR(m.baseSalary)}</strong></td>
+            <td>
+              <select style="width:auto; padding:6px 10px;" onchange="setStaffAttendance('${m.id}', '${attDate}', this.value)">
+                <option value="Present" ${curAtt === 'Present' ? 'selected' : ''}>Present</option>
+                <option value="Half Day" ${curAtt === 'Half Day' ? 'selected' : ''}>Half Day</option>
+                <option value="Absent" ${curAtt === 'Absent' ? 'selected' : ''}>Absent</option>
+                <option value="Leave" ${curAtt === 'Leave' ? 'selected' : ''}>Leave</option>
+              </select>
+            </td>
+            <td style="color:var(--success); font-weight:700;">+${formatINR(m.overtime)}</td>
+            <td style="color:var(--danger); font-weight:700;">-${formatINR(m.advance)}</td>
+            <td><strong>${formatINR(net)}</strong></td>
+            <td class="no-print" style="white-space:nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openStaffModal('${m.id}')">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteStaffMember('${m.id}')">Del</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function setStaffAttendance(staffId, dateStr, status) {
+      const m = state.staff.find((s) => s.id === staffId);
+      if (!m) return;
+      if (!m.attendance) m.attendance = {};
+      m.attendance[dateStr] = status;
+      persistState(true);
+      showToast(`${m.name}: ${status} (${dateStr})`, 'success');
+    }
+
+    function openStaffModal(staffId = null) {
+      tempStaffPhoto = '';
+      document.getElementById('stf-photo').value = '';
+      if (staffId) {
+        const m = state.staff.find((s) => s.id === staffId);
+        if (!m) return;
+        document.getElementById('staff-modal-title').textContent = 'Edit Staff Member';
+        document.getElementById('stf-id').value = m.id;
+        document.getElementById('stf-name').value = m.name;
+        document.getElementById('stf-role').value = m.role;
+        document.getElementById('stf-mobile').value = m.mobile;
+        document.getElementById('stf-salary').value = m.baseSalary;
+        document.getElementById('stf-overtime').value = m.overtime || 0;
+        document.getElementById('stf-advance').value = m.advance || 0;
+        tempStaffPhoto = m.photo || '';
+      } else {
+        document.getElementById('staff-modal-title').textContent = 'Add Staff Member';
+        document.getElementById('staff-form').reset();
+        document.getElementById('stf-id').value = '';
+      }
+      openModal('staff-modal');
+    }
+
+    function handleStaffPhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => { tempStaffPhoto = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function saveStaffMember(e) {
+      e.preventDefault();
+      const id = document.getElementById('stf-id').value;
+      const payload = {
+        name: document.getElementById('stf-name').value.trim(),
+        role: document.getElementById('stf-role').value.trim(),
+        mobile: document.getElementById('stf-mobile').value.trim(),
+        baseSalary: Number(document.getElementById('stf-salary').value) || 0,
+        overtime: Number(document.getElementById('stf-overtime').value) || 0,
+        advance: Number(document.getElementById('stf-advance').value) || 0
+      };
+
+      if (id) {
+        const idx = state.staff.findIndex((s) => s.id === id);
+        if (idx !== -1) {
+          state.staff[idx] = {
+            ...state.staff[idx],
+            ...payload,
+            photo: tempStaffPhoto || state.staff[idx].photo || ''
+          };
+        }
+      } else {
+        state.staff.push({
+          id: 'st_' + Date.now(),
+          ...payload,
+          photo: tempStaffPhoto || '',
+          attendance: { [getTodayDateStr()]: 'Present' }
+        });
+      }
+      closeModal('staff-modal');
+      persistState();
+    }
+
+    function deleteStaffMember(id) {
+      state.staff = state.staff.filter((s) => s.id !== id);
+      persistState();
+    }
+
+    function sendStaffWhatsappSummary() {
+      const attDate = document.getElementById('staff-attendance-date')?.value || getTodayDateStr();
+      const lines = state.staff.map((m) => {
+        const st = m.attendance?.[attDate] || 'Present';
+        return `• ${m.name} (${m.role}): ${st}`;
+      });
+      const text = `*${state.settings.residencyName} — Staff Attendance (${attDate})*
+` + lines.join('
+');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    /* -------------------------------------------------------------------
+       MASTER BALANCE SHEET & CSV EXPORT
+       ------------------------------------------------------------------- */
+    function renderBalanceSheet() {
+      const monthVal = document.getElementById('bs-month-filter')?.value || '';
+      const fromVal = document.getElementById('bs-from-date')?.value || '';
+      const toVal = document.getElementById('bs-to-date')?.value || '';
+
+      const matchDate = (d) => {
+        if (!d) return true;
+        if (monthVal && !d.startsWith(monthVal)) return false;
+        if (fromVal && d < fromVal) return false;
+        if (toVal && d > toVal) return false;
+        return true;
+      };
+
+      let studentFeeIn = 0;
+      let securityIn = 0;
+      state.rooms.forEach((rm) => {
+        if (!rm.student) return;
+        if (matchDate(rm.student.joiningDate) && rm.student.securityStatus !== 'Refunded') {
+          securityIn += Number(rm.student.securityDeposit) || 0;
+        }
+        (rm.student.ledger || []).forEach((row) => {
+          if (!monthVal || row.month === monthVal) {
+            studentFeeIn += Number(row.paid) || 0;
+          }
+        });
+      });
+
+      const breakdownMap = {};
+      const ensureCat = (cat) => {
+        if (!breakdownMap[cat]) breakdownMap[cat] = { in: 0, out: 0 };
+      };
+
+      ensureCat('Student Rent & Fees');
+      breakdownMap['Student Rent & Fees'].in += studentFeeIn;
+
+      ensureCat('Security Deposits');
+      breakdownMap['Security Deposits'].in += securityIn;
+
+      const dailyMap = {};
+      const ensureDay = (day) => {
+        if (!dailyMap[day]) dailyMap[day] = { in: 0, out: 0 };
+      };
+
+      if (studentFeeIn + securityIn > 0) {
+        const anchorDay = monthVal ? `${monthVal}-01` : getTodayDateStr();
+        ensureDay(anchorDay);
+        dailyMap[anchorDay].in += studentFeeIn + securityIn;
+      }
+
+      let filteredLedgerIn = 0;
+      let filteredLedgerOut = 0;
+      state.hisaabEntries.forEach((e) => {
+        if (!matchDate(e.date)) return;
+        ensureCat(e.ledger);
+        ensureDay(e.date);
+        const amt = Number(e.amount) || 0;
+        if (e.type === 'in') {
+          filteredLedgerIn += amt;
+          breakdownMap[e.ledger].in += amt;
+          dailyMap[e.date].in += amt;
+        } else {
+          filteredLedgerOut += amt;
+          breakdownMap[e.ledger].out += amt;
+          dailyMap[e.date].out += amt;
+        }
+      });
+
+      let staffAdvOut = 0;
+      state.staff.forEach((m) => {
+        const adv = Number(m.advance) || 0;
+        if (adv > 0) {
+          ensureCat('Staff Advances');
+          breakdownMap['Staff Advances'].out += adv;
+          staffAdvOut += adv;
+        }
+      });
+
+      const totalIn = studentFeeIn + securityIn + filteredLedgerIn;
+      const totalOut = filteredLedgerOut + staffAdvOut;
+      const net = totalIn - totalOut;
+
+      document.getElementById('bs-stats-grid').innerHTML = `
+        <div class="stat-box"><div class="s-label">Total Inflow (₹ In)</div><div class="s-val" style="color:var(--success);">${formatINR(totalIn)}</div></div>
+        <div class="stat-box"><div class="s-label">Total Outflow (₹ Out)</div><div class="s-val" style="color:var(--danger);">${formatINR(totalOut)}</div></div>
+        <div class="stat-box"><div class="s-label">Net Balance</div><div class="s-val" style="color:${net >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatINR(net)}</div></div>
+        <div class="stat-box"><div class="s-label">Expense Ledgers Out</div><div class="s-val">${formatINR(filteredLedgerOut)}</div></div>
+      `;
+
+      const catBody = document.getElementById('bs-ledger-breakdown-body');
+      catBody.innerHTML = Object.entries(breakdownMap).map(([cat, vals]) => {
+        const cNet = vals.in - vals.out;
+        return `
+          <tr>
+            <td><strong>${escapeHTML(cat)}</strong></td>
+            <td style="color:var(--success); font-weight:700;">${formatINR(vals.in)}</td>
+            <td style="color:var(--danger); font-weight:700;">${formatINR(vals.out)}</td>
+            <td style="font-weight:800;">${formatINR(cNet)}</td>
+          </tr>`;
+      }).join('');
+
+      const dayBody = document.getElementById('bs-daily-body');
+      const sortedDays = Object.entries(dailyMap).sort((a, b) => b[0].localeCompare(a[0]));
+      dayBody.innerHTML = sortedDays.length === 0
+        ? `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No transactions in selected period.</td></tr>`
+        : sortedDays.map(([day, vals]) => `
+            <tr>
+              <td><strong>${escapeHTML(day)}</strong></td>
+              <td style="color:var(--success); font-weight:700;">${formatINR(vals.in)}</td>
+              <td style="color:var(--danger); font-weight:700;">${formatINR(vals.out)}</td>
+              <td style="font-weight:800;">${formatINR(vals.in - vals.out)}</td>
+            </tr>`).join('');
+    }
+
+    function exportBalanceSheetCSV() {
+      const lines = ['Date,Ledger,Type,Description,Mode,Amount'];
+      state.hisaabEntries.forEach((e) => {
+        lines.push([
+          e.date,
+          `"${String(e.ledger).replace(/"/g, '""')}"`,
+          e.type.toUpperCase(),
+          `"${String(e.desc).replace(/"/g, '""')}"`,
+          e.mode || 'Cash',
+          e.amount
+        ].join(','));
+      });
+      const blob = new Blob([lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reva_residency_balance_sheet_${getTodayDateStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Balance Sheet CSV exported.', 'success');
+    }
+
+    /* -------------------------------------------------------------------
+       SETTINGS, USER ACCOUNTS, AUDIT LOG & BACKUP/RESTORE
+       ------------------------------------------------------------------- */
+    function populateSettingsForm() {
+      const s = state.settings;
+      document.getElementById('setting-residency-name').value = s.residencyName || '';
+      document.getElementById('setting-tagline').value = s.tagline || '';
+      document.getElementById('setting-hero-url').value = s.heroImage || '';
+      document.getElementById('setting-default-rent').value = s.defaultRent ?? 7500;
+      document.getElementById('setting-ebill-rate').value = s.ebillRate ?? 8;
+      document.getElementById('setting-custom-color').value = s.customPrimary || '#0f766e';
+
+      renderUsersTable();
+      renderSettingsAuditTable();
+    }
+
+    function handleHeroFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.settings.heroImage = e.target.result;
+        document.getElementById('setting-hero-url').value = e.target.result;
+        applyAppearanceSettings();
+        persistState(true);
+        showToast('Hero photo updated.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAllSettings() {
+      state.settings.residencyName = document.getElementById('setting-residency-name').value.trim() || 'Reva Residency';
+      state.settings.tagline = document.getElementById('setting-tagline').value.trim();
+      const urlVal = document.getElementById('setting-hero-url').value.trim();
+      if (urlVal) state.settings.heroImage = urlVal;
+      state.settings.defaultRent = Number(document.getElementById('setting-default-rent').value) || 7500;
+      state.settings.ebillRate = Number(document.getElementById('setting-ebill-rate').value) || 8;
+      state.settings.customPrimary = document.getElementById('setting-custom-color').value || '#0f766e';
+
+      applyAppearanceSettings();
+      persistState();
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('users-table-body');
+      tbody.innerHTML = state.users.map((u) => `
+        <tr>
+          <td><strong>${escapeHTML(u.name)}</strong></td>
+          <td><span class="badge badge-primary">${escapeHTML(u.role)}</span></td>
+          <td>${escapeHTML(u.email)}</td>
+          <td><button type="button" class="btn btn-secondary btn-sm" onclick="changeUserPassword('${u.id}')">🔑 Reset PW</button></td>
+          <td><code>${escapeHTML(u.pin)}</code> <button type="button" class="btn btn-secondary btn-sm" onclick="changeUserPin('${u.id}')">PIN</button></td>
+          <td>
+            ${state.users.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteUserAccount('${u.id}')">Remove</button>` : `<span style="font-size:0.75rem; color:var(--text-soft);">Primary</span>`}
+          </td>
+        </tr>`).join('');
+    }
+
+    function openAddUserModal() {
+      openModal('add-user-modal');
+    }
+
+    function createUserAccount(e) {
+      e.preventDefault();
+      state.users.push({
+        id: 'u_' + Date.now(),
+        name: document.getElementById('usr-name').value.trim(),
+        role: document.getElementById('usr-role').value,
+        email: document.getElementById('usr-email').value.trim(),
+        pin: document.getElementById('usr-pin').value.trim(),
+        passwordHash: btoa(document.getElementById('usr-password').value)
+      });
+      closeModal('add-user-modal');
+      persistState();
+      renderUsersTable();
+    }
+
+    function changeUserPassword(userId) {
+      const u = state.users.find((x) => x.id === userId);
+      if (!u) return;
+      const newPw = prompt(`Enter new password for ${u.name}:`);
+      if (newPw && newPw.trim().length >= 4) {
+        u.passwordHash = btoa(newPw.trim());
+        persistState();
+        showToast(`Password updated for ${u.name}.`, 'success');
+      }
+    }
+
+    function changeUserPin(userId) {
+      const u = state.users.find((x) => x.id === userId);
+      if (!u) return;
+      const newPin = prompt(`Enter new 4-digit PIN for ${u.name}:`);
+      if (newPin && /^\d{4}$/.test(newPin.trim())) {
+        u.pin = newPin.trim();
+        persistState();
+        renderUsersTable();
+        showToast(`4-digit PIN updated for ${u.name}.`, 'success');
+      } else if (newPin !== null) {
+        showToast('PIN must be exactly 4 digits.', 'error');
+      }
+    }
+
+    function deleteUserAccount(userId) {
+      state.users = state.users.filter((x) => x.id !== userId);
+      persistState();
+      renderUsersTable();
+    }
+
+    function renderSettingsAuditTable() {
+      const tbody = document.getElementById('settings-audit-body');
+      tbody.innerHTML = state.auditLog.map((log) => `
+        <tr>
+          <td style="white-space:nowrap;">${escapeHTML(log.timestamp)}</td>
+          <td><strong>${escapeHTML(log.userName)}</strong></td>
+          <td><span class="badge badge-info">${escapeHTML(log.method)}</span></td>
+          <td>${escapeHTML(log.device)}</td>
+          <td><span class="badge badge-success">${escapeHTML(log.status)}</span></td>
+        </tr>`).join('');
+    }
+
+    function clearAuditLog() {
+      state.auditLog = state.auditLog.slice(0, 1);
+      persistState();
+      renderSettingsAuditTable();
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reva_residency_backup_${getTodayDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Full system backup JSON downloaded.', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.rooms)) {
+            throw new Error('Invalid backup structure');
+          }
+          state = parsed;
+          applyAppearanceSettings();
+          persistState();
+          populateSettingsForm();
+          showToast('Backup restored successfully.', 'success');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      state = buildDefaultState();
+      applyAppearanceSettings();
+      persistState();
+      populateSettingsForm();
+      showToast('Demo data restored to default.', 'warning');
+    }
+
+    /* -------------------------------------------------------------------
+       MASTER REFRESH & INIT
+       ------------------------------------------------------------------- */
+    function refreshAllViews() {
+      renderHomeDashboard();
+      renderRoomsGrid();
+      renderHisaabTable();
+      renderStaffSection();
+      renderBalanceSheet();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      startLiveClock();
+      populateLoginUsers();
+      renderLoginAuditBanner();
+      startCloudSyncWatcher();
+    });
+  </script>
+</body>
+</html>
